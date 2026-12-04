@@ -4,12 +4,15 @@ Charts for the thesis "Analysis of the impact of selected rendering strategies
 on Core Web Vitals metrics in web applications".
 
 Input : benchmarks/benchmark-output/lighthouse-runs/<runId>/   (output of benchmark-sites.ts)
-Output: visualization/plots/<runId>/*.png (+ tables/*.csv)
+Output: visualization/plots/<runId>/aplikacje/<app>/*.png   (one app, all its strategies)
+        visualization/plots/<runId>/przekrojowe/*.png       (all apps together)
+        visualization/plots/<runId>/tables/*.csv
 
 Usage:
     uv run generate_plots.py                       # latest run
     uv run generate_plots.py --run 2026-10-30T14-26-56-144Z
     uv run generate_plots.py --formats png,pdf --boot 5000
+    uv run generate_plots.py --only apps           # per-application charts only
 
 All logs are in English; all text on the charts is in Polish (for the thesis).
 
@@ -51,9 +54,12 @@ import csv
 import json
 import logging
 import math
+import re
 import sys
+import unicodedata
 from dataclasses import dataclass, field
 from pathlib import Path
+from urllib.parse import urlparse
 
 import matplotlib
 
@@ -570,18 +576,24 @@ def line_legend_handles(ds: Dataset) -> list:
 
 
 class Saver:
-    def __init__(self, out_dir: Path, formats: list[str]) -> None:
+    def __init__(
+        self, out_dir: Path, formats: list[str], _root: Saver | None = None
+    ) -> None:
         self.out_dir = out_dir
         self.formats = formats
-        out_dir.mkdir(parents=True, exist_ok=True)
+        self._root = _root or self
         self.count = 0
+        out_dir.mkdir(parents=True, exist_ok=True)
+
+    def sub(self, *parts: str) -> Saver:
+        return Saver(self.out_dir.joinpath(*parts), self.formats, self._root)
 
     def __call__(self, fig: plt.Figure, name: str) -> None:
         for fmt in self.formats:
             fig.savefig(self.out_dir / f"{name}.{fmt}", bbox_inches="tight")
         plt.close(fig)
-        self.count += 1
-        log.info("Saved %s", name)
+        self._root.count += 1
+        log.info("Saved %s", (self.out_dir / name).relative_to(self._root.out_dir))
 
 
 # ─── charts ───────────────────────────────────────────────────────────────────
@@ -790,7 +802,6 @@ def plot_resilience_bars(ds: Dataset, res: dict, save: Saver) -> None:
 
 def plot_resilience_scatter(ds: Dataset, res: dict, save: Saver) -> None:
     fig, ax = plt.subplots(figsize=(9.5, 7), layout="constrained")
-    offsets = {}
     for s in ds.sites:
         x, y = res[s.id]["cpu"], res[s.id]["net"]
         ax.errorbar(
@@ -980,8 +991,9 @@ def plot_within_app(ds: Dataset, res: dict, save: Saver) -> None:
                     continue
                 x = i - 0.4 + width * (j + 0.5)
                 if kind == "lcp":
-                    v, e = ds.mean(site, ds.baseline, LCP), ds.std(
-                        site, ds.baseline, LCP
+                    v, e = (
+                        ds.mean(site, ds.baseline, LCP),
+                        ds.std(site, ds.baseline, LCP),
                     )
                     ax.bar(
                         x,
@@ -1362,6 +1374,332 @@ def plot_cpu_responsiveness(ds: Dataset, save: Saver) -> None:
     save(fig, "13_blokowanie_watku_a_cpu")
 
 
+# ─── per-application comparison (one app, several rendering strategies) ──────
+
+STRATEGY_MARKERS = {"csr": "o", "ssr": "s", "ssg": "^"}
+# stacked "sum of separate degradations": baseline, + CPU delta, + network delta
+STACK_COLORS = ("#d9d9d9", "#8c8c8c", "#3d3d3d")
+
+
+def slugify(text: str) -> str:
+    norm = unicodedata.normalize("NFKD", text).encode("ascii", "ignore").decode()
+    return re.sub(r"[^a-z0-9]+", "-", norm.lower()).strip("-")
+
+
+def strat_name(site: Site) -> str:
+    return STRATEGY_STYLE.get(site.mode, {"name": site.mode.upper()})["name"]
+
+
+def site_host(site: Site) -> str:
+    u = urlparse(site.url)
+    return (u.netloc + u.path).rstrip("/")
+
+
+def label_line_ends(
+    ax: plt.Axes, x: float, items: list[tuple[float, str, str]], min_gap: float = 0.075
+) -> None:
+    """Direct value labels at the right end of lines on a log-y axis, nudged apart."""
+    lo, hi = ax.get_ylim()
+    span = math.log10(hi / lo)
+    fracs = sorted(
+        ((math.log10(y / lo) / span, txt, col) for y, txt, col in items),
+        key=lambda t: t[0],
+    )
+    pos: list[float] = []
+    for f, _, _ in fracs:
+        pos.append(f if not pos else max(f, pos[-1] + min_gap))
+    over = max(0.0, pos[-1] - 0.97) if pos else 0.0  # shift stack down if it overflows
+    for p, (_, txt, col) in zip(pos, fracs):
+        ax.text(
+            x,
+            lo * 10 ** ((p - over) * span),
+            txt,
+            color=col,
+            fontsize=9,
+            fontweight="bold",
+            va="center",
+            ha="left",
+            clip_on=False,
+        )
+
+
+def plot_app_overview(
+    ds: Dataset, res: dict, sites: list[Site], app: str, save: Saver
+) -> None:
+    n = len(sites)
+    width = 0.8 / n
+    fig = plt.figure(figsize=(15, 5.8), layout="constrained")
+    gs = fig.add_gridspec(1, 2, width_ratios=[1.8, 1])
+    ax1, ax2 = fig.add_subplot(gs[0]), fig.add_subplot(gs[1])
+
+    metrics = [LCP, "first-contentful-paint", "speed-index", "interactive"]
+    metrics.append("server-response-time")
+    for j, s in enumerate(sites):
+        xs = np.arange(len(metrics)) + (j - (n - 1) / 2) * width
+        vals = [ds.mean(s, ds.baseline, m) for m in metrics]
+        errs = [ds.std(s, ds.baseline, m) for m in metrics]
+        ax1.bar(
+            xs,
+            vals,
+            width * 0.92,
+            yerr=errs,
+            color=strat_color(s),
+            capsize=3,
+            error_kw={"elinewidth": 1, "ecolor": "#333333"},
+        )
+        for x, v, e in zip(xs, vals, errs):
+            ax1.text(x, v + e, fmt_time(v), ha="center", va="bottom", fontsize=8.5)
+    ax1.set_xticks(range(len(metrics)), [METRICS[m][1] for m in metrics])
+    ax1.yaxis.set_major_formatter(FuncFormatter(fmt_time))
+    ax1.set_ylim(0, ax1.get_ylim()[1] * 1.08)
+    ax1.set_ylabel("Średnia ± odchylenie standardowe")
+    ax1.set_title("Metryki w profilu bazowym (1× CPU, 100 Mb/s)")
+    ax1.grid(axis="x", visible=False)
+
+    groups = [("cpu", "Spowolnienie CPU"), ("net", "Ograniczenie sieci")]
+    for j, s in enumerate(sites):
+        xs = np.arange(len(groups)) + (j - (n - 1) / 2) * width
+        for x, (key, _) in zip(xs, groups):
+            r = res[s.id][key]
+            ax2.bar(
+                x,
+                r.value,
+                width * 0.92,
+                color=strat_color(s),
+                yerr=[[r.value - r.lo], [r.hi - r.value]],
+                capsize=3,
+                error_kw={"elinewidth": 1, "ecolor": "#333333"},
+            )
+            ax2.text(x, r.hi, fmt_pct(r.value), ha="center", va="bottom", fontsize=9)
+    ax2.set_xticks(range(len(groups)), [g[1] for g in groups])
+    ax2.set_ylim(0, 1.12)
+    ax2.yaxis.set_major_formatter(FuncFormatter(fmt_pct))
+    ax2.set_ylabel("Wskaźnik odporności (100 % = brak degradacji)")
+    ax2.set_title("Odporność na pogorszenie warunków")
+    ax2.grid(axis="x", visible=False)
+
+    fig.suptitle(
+        f"{app}: profil bazowy i odporność – porównanie strategii renderowania",
+        fontsize=13,
+        fontweight="bold",
+    )
+    fig.legend(
+        handles=[
+            Patch(facecolor=strat_color(s), label=f"{strat_name(s)} – {site_host(s)}")
+            for s in sites
+        ],
+        loc="outside lower center",
+        ncol=n,
+    )
+    save(fig, "01_wydajnosc_i_odpornosc")
+
+
+def plot_app_degradation(ds: Dataset, sites: list[Site], app: str, save: Saver) -> None:
+    fig, axes = plt.subplots(2, 3, figsize=(16, 9), layout="constrained")
+    for row, axis in enumerate(["cpu", "net"]):
+        levels = [ds.baseline, *(ds.cpu_levels if axis == "cpu" else ds.net_levels)]
+        xlabels = (
+            [f"{p.cpu}×" for p in levels]
+            if axis == "cpu"
+            else [fmt_kbps(p.kbps) for p in levels]
+        )
+        what = "spowolnienie CPU" if axis == "cpu" else "ograniczenie sieci"
+        xlabel = "Spowolnienie procesora" if axis == "cpu" else "Przepustowość sieci"
+        x = np.arange(len(levels))
+        for col, kind in enumerate([LCP, "interactive", "relative"]):
+            ax = axes[row][col]
+            ends: list[tuple[float, str, str]] = []
+            for s in sites:
+                color = strat_color(s)
+                if kind == "relative":
+                    ys = np.array(
+                        [1.0]
+                        + [
+                            degradation_factor(ds, s, p, CORE_METRICS)
+                            for p in levels[1:]
+                        ]
+                    )
+                else:
+                    ys = np.array([ds.mean(s, p, kind) for p in levels])
+                    sd = np.array([ds.std(s, p, kind) for p in levels])
+                    ax.fill_between(
+                        x,
+                        np.maximum(ys - sd, ys * 0.05),
+                        ys + sd,
+                        color=color,
+                        alpha=0.15,
+                        lw=0,
+                    )
+                ax.plot(
+                    x,
+                    ys,
+                    color=color,
+                    marker=STRATEGY_MARKERS.get(s.mode, "o"),
+                    lw=2.2,
+                    ms=7,
+                    mec="white",
+                    mew=0.8,
+                )
+                txt = fmt_ratio(ys[-1]) if kind == "relative" else fmt_time(ys[-1])
+                ends.append((float(ys[-1]), txt, color))
+            ax.set_yscale("log")
+            ax.yaxis.set_major_locator(LogLocator(base=10, subs=(1.0, 2.0, 5.0)))
+            ax.yaxis.set_minor_formatter(NullFormatter())
+            if kind == "relative":
+                ax.axhline(1, color="#333333", lw=0.8)
+                ax.yaxis.set_major_formatter(FuncFormatter(fmt_ratio))
+                ax.set_ylabel("Krotność wartości bazowej (skala log.)")
+                title = f"Względna degradacja – {what}\n(śr. geom. LCP, FCP, SI, TTI)"
+            else:
+                ax.yaxis.set_major_formatter(FuncFormatter(fmt_time))
+                ax.set_ylabel("Wartość (skala log.)")
+                title = f"{METRICS[kind][1]} – {what}"
+            ax.set_xticks(x, xlabels)
+            ax.set_xlim(-0.25, len(levels) - 1 + 0.75)
+            ax.set_xlabel(xlabel)
+            ax.set_title(title)
+            ax.set_ylim(*ax.get_ylim())
+            label_line_ends(ax, len(levels) - 1 + 0.15, ends)
+    fig.suptitle(
+        f"{app}: degradacja metryk ładowania – porównanie strategii renderowania\n"
+        "(linia: średnia, obszar: ± odchylenie standardowe)",
+        fontsize=13,
+        fontweight="bold",
+    )
+    fig.legend(
+        handles=[
+            Line2D(
+                [],
+                [],
+                color=strat_color(s),
+                lw=2.2,
+                marker=STRATEGY_MARKERS.get(s.mode, "o"),
+                markersize=7,
+                label=f"{strat_name(s)} – {site_host(s)}",
+            )
+            for s in sites
+        ],
+        loc="outside lower center",
+        ncol=len(sites),
+    )
+    save(fig, "02_degradacja")
+
+
+def plot_app_additivity(
+    ds: Dataset, rows: list[Additivity], sites: list[Site], app: str, save: Saver
+) -> None:
+    metrics = [LCP, "interactive"]
+    combos = ds.combined
+    fig, axes = plt.subplots(
+        len(metrics),
+        len(combos),
+        figsize=(5.6 * len(combos), 4.8 * len(metrics)),
+        layout="constrained",
+        squeeze=False,
+    )
+    bw = 0.36
+    for mi, m in enumerate(metrics):
+        for ci, comb in enumerate(combos):
+            ax = axes[mi][ci]
+            tops: list[float] = []
+            for k, s in enumerate(sites):
+                r = next(
+                    (
+                        x
+                        for x in rows
+                        if x.site is s and x.combined is comb and x.metric == m
+                    ),
+                    None,
+                )
+                if r is None:
+                    continue
+                dc = max(0.0, r.m_cpu - r.base)
+                dn = max(0.0, r.m_net - r.base)
+                xl, xr = k - 0.2, k + 0.2
+                ax.bar(xl, r.base, bw, color=STACK_COLORS[0], edgecolor="white")
+                ax.bar(
+                    xl, dc, bw, bottom=r.base, color=STACK_COLORS[1], edgecolor="white"
+                )
+                ax.bar(
+                    xl,
+                    dn,
+                    bw,
+                    bottom=r.base + dc,
+                    color=STACK_COLORS[2],
+                    edgecolor="white",
+                )
+                ax.bar(xr, r.observed, bw, color=strat_color(s), edgecolor="white")
+                pred = r.base + dc + dn
+                top = max(pred, r.observed)
+                tops.append(top)
+                ax.text(
+                    xl, pred, fmt_time(pred), ha="center", va="bottom", fontsize=8.5
+                )
+                ax.text(
+                    xr,
+                    r.observed,
+                    fmt_time(r.observed),
+                    ha="center",
+                    va="bottom",
+                    fontsize=8.5,
+                )
+                if math.isfinite(r.interaction):
+                    txt = f"I = {pl(r.interaction, 2)}" + ("" if r.reliable else "*")
+                else:
+                    txt = "I: brak"
+                ax.text(
+                    k,
+                    top * 1.14,
+                    txt,
+                    ha="center",
+                    va="bottom",
+                    fontsize=10,
+                    fontweight="bold",
+                    color="#222222" if r.reliable else "#888888",
+                )
+            ax.set_ylim(0, max(tops) * 1.32 if tops else 1)
+            ax.yaxis.set_major_formatter(FuncFormatter(fmt_time))
+            ax.set_xticks(range(len(sites)), [strat_name(s) for s in sites])
+            ax.set_xlim(-0.6, len(sites) - 0.4)
+            ax.grid(axis="x", visible=False)
+            if mi == 0:
+                ax.set_title(f"{comb.cpu}× CPU + {fmt_kbps(comb.kbps)}")
+            if ci == 0:
+                ax.set_ylabel(METRICS[m][1])
+    fig.suptitle(
+        f"{app}: czy pogorszenia CPU i sieci się sumują?\n"
+        "lewy słupek: suma pogorszeń z osobnych pomiarów, prawy: pomiar łączny; "
+        "I = Δ zmierzona / (Δ CPU + Δ sieć); * – mało wiarygodne; brak – suma pogorszeń ≤ 0",
+        fontsize=12,
+        fontweight="bold",
+    )
+    handles = [
+        Patch(facecolor=STACK_COLORS[0], label="Profil bazowy (suma)"),
+        Patch(facecolor=STACK_COLORS[1], label="+ pogorszenie od samego CPU (suma)"),
+        Patch(facecolor=STACK_COLORS[2], label="+ pogorszenie od samej sieci (suma)"),
+    ] + [
+        Patch(facecolor=strat_color(s), label=f"Zmierzone: {strat_name(s)}")
+        for s in sites
+    ]
+    fig.legend(handles=handles, loc="outside lower center", ncol=3 + len(sites) // 2)
+    save(fig, "03_addytywnosc")
+
+
+def plot_per_app(ds: Dataset, res: dict, rows: list[Additivity], save: Saver) -> None:
+    for app in ds.apps:
+        sites = [s for s in ds.sites if s.app == app]
+        if len({s.mode for s in sites}) < 2:
+            log.info("Skipping per-app charts for %s (only one strategy)", app)
+            continue
+        log.info(
+            "Per-app charts for %s: %s", app, ", ".join(strat_name(s) for s in sites)
+        )
+        sub = save.sub("aplikacje", slugify(app))
+        plot_app_overview(ds, res, sites, app, sub)
+        plot_app_degradation(ds, sites, app, sub)
+        plot_app_additivity(ds, rows, sites, app, sub)
+
+
 # ─── tables + log summaries ───────────────────────────────────────────────────
 
 
@@ -1555,6 +1893,12 @@ def main() -> None:
         help="bootstrap resamples for confidence intervals",
     )
     ap.add_argument("--seed", type=int, default=42)
+    ap.add_argument(
+        "--only",
+        choices=["all", "apps", "overview"],
+        default="all",
+        help="apps: per-application charts; overview: cross-application charts",
+    )
     args = ap.parse_args()
 
     logging.basicConfig(
@@ -1580,19 +1924,23 @@ def main() -> None:
     write_tables(out_dir, ds, res, rows)
 
     log.info("Generating charts into %s", out_dir)
-    plot_baseline(ds, save)
-    plot_degradation(ds, save, "cpu")
-    plot_degradation(ds, save, "net")
-    plot_relative_degradation(ds, save)
-    plot_resilience_bars(ds, res, save)
-    plot_resilience_scatter(ds, res, save)
-    plot_strategy_summary(ds, res, save)
-    plot_within_app(ds, res, save)
-    plot_additivity_models(ds, rows, save)
-    plot_model_errors(ds, rows, save)
-    plot_interaction_bars(ds, rows, save)
-    plot_interaction_heatmap(ds, rows, save)
-    plot_cpu_responsiveness(ds, save)
+    if args.only in ("all", "apps"):
+        plot_per_app(ds, res, rows, save)
+    if args.only in ("all", "overview"):
+        ov = save.sub("przekrojowe")
+        plot_baseline(ds, ov)
+        plot_degradation(ds, ov, "cpu")
+        plot_degradation(ds, ov, "net")
+        plot_relative_degradation(ds, ov)
+        plot_resilience_bars(ds, res, ov)
+        plot_resilience_scatter(ds, res, ov)
+        plot_strategy_summary(ds, res, ov)
+        plot_within_app(ds, res, ov)
+        plot_additivity_models(ds, rows, ov)
+        plot_model_errors(ds, rows, ov)
+        plot_interaction_bars(ds, rows, ov)
+        plot_interaction_heatmap(ds, rows, ov)
+        plot_cpu_responsiveness(ds, ov)
     log.info("Done: %d charts written to %s", save.count, out_dir)
 
 
