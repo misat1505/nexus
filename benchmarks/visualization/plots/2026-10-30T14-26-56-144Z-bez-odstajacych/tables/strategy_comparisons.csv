@@ -1,0 +1,265 @@
+app,metric,profile,strategy_a,site_a,strategy_b,site_b,median_a,median_b,ratio_b_over_a,hodges_lehmann_shift_ms,cliffs_delta,p_exact,p_holm,significant
+Linea,largest-contentful-paint,cpu1x-net100mbps,CSR,linea-csr,SSG,linea-next,385.33,214.25,0.556,-178.9,-1.0,1e-05,0.00012,True
+Linea,largest-contentful-paint,cpu2x-net100mbps,CSR,linea-csr,SSG,linea-next,847.32,432.28,0.51,-428.64,-1.0,2e-05,0.00013,True
+Linea,largest-contentful-paint,cpu3x-net100mbps,CSR,linea-csr,SSG,linea-next,1206.95,436.31,0.362,-780.29,-1.0,1e-05,0.00012,True
+Linea,largest-contentful-paint,cpu4x-net100mbps,CSR,linea-csr,SSG,linea-next,1594.66,493.31,0.309,-1096.66,-1.0,2e-05,0.00013,True
+Linea,largest-contentful-paint,cpu6x-net100mbps,CSR,linea-csr,SSG,linea-next,2683.83,926.8,0.345,-1730.83,-1.0,1e-05,0.00012,True
+Linea,largest-contentful-paint,cpu1x-net10mbps,CSR,linea-csr,SSG,linea-next,640.15,326.06,0.509,-337.9,-1.0,2e-05,0.00013,True
+Linea,largest-contentful-paint,cpu1x-net1mbps,CSR,linea-csr,SSG,linea-next,9158.73,5669.76,0.619,-3463.98,-1.0,2e-05,0.00013,True
+Linea,largest-contentful-paint,cpu1x-net100kbps,CSR,linea-csr,SSG,linea-next,92061.95,68444.39,0.743,-23559.63,-1.0,1e-05,0.00012,True
+Linea,largest-contentful-paint,cpu2x-net10mbps,CSR,linea-csr,SSG,linea-next,980.75,387.2,0.395,-574.04,-1.0,2e-05,0.00013,True
+Linea,largest-contentful-paint,cpu3x-net1mbps,CSR,linea-csr,SSG,linea-next,9114.2,5739.48,0.63,-3373.27,-1.0,0.00017,0.00017,True
+Linea,largest-contentful-paint,cpu4x-net100kbps,CSR,linea-csr,SSG,linea-next,92342.16,68723.67,0.744,-23634.0,-1.0,1e-05,0.00012,True
+Linea,first-contentful-paint,cpu1x-net100mbps,CSR,linea-csr,SSG,linea-next,243.57,198.83,0.816,-42.11,-0.5,0.06301,0.12603,False
+Linea,first-contentful-paint,cpu2x-net100mbps,CSR,linea-csr,SSG,linea-next,339.66,366.59,1.079,4.66,0.044,0.90483,0.90483,False
+Linea,first-contentful-paint,cpu3x-net100mbps,CSR,linea-csr,SSG,linea-next,486.84,407.22,0.836,-123.71,-0.88,0.00032,0.00162,True
+Linea,first-contentful-paint,cpu4x-net100mbps,CSR,linea-csr,SSG,linea-next,618.68,493.31,0.797,-120.28,-0.889,0.00041,0.00165,True
+Linea,first-contentful-paint,cpu6x-net100mbps,CSR,linea-csr,SSG,linea-next,1051.61,735.51,0.699,-378.49,-0.8,0.0015,0.00451,True
+Linea,first-contentful-paint,cpu1x-net10mbps,CSR,linea-csr,SSG,linea-next,377.71,206.77,0.547,-161.11,-1.0,2e-05,0.00019,True
+Linea,first-contentful-paint,cpu1x-net1mbps,CSR,linea-csr,SSG,linea-next,1759.57,680.44,0.387,-1077.79,-1.0,2e-05,0.00019,True
+Linea,first-contentful-paint,cpu1x-net100kbps,CSR,linea-csr,SSG,linea-next,16103.91,6205.22,0.385,-9901.52,-1.0,1e-05,0.00012,True
+Linea,first-contentful-paint,cpu2x-net10mbps,CSR,linea-csr,SSG,linea-next,470.88,341.84,0.726,-123.82,-1.0,2e-05,0.00019,True
+Linea,first-contentful-paint,cpu3x-net1mbps,CSR,linea-csr,SSG,linea-next,1949.41,830.81,0.426,-1126.36,-1.0,0.00017,0.00105,True
+Linea,first-contentful-paint,cpu4x-net100kbps,CSR,linea-csr,SSG,linea-next,16282.17,6463.9,0.397,-9818.06,-1.0,1e-05,0.00012,True
+Linea,speed-index,cpu1x-net100mbps,CSR,linea-csr,SSG,linea-next,409.5,333.5,0.814,-103.5,-0.73,0.00418,0.00418,True
+Linea,speed-index,cpu2x-net100mbps,CSR,linea-csr,SSG,linea-next,865.0,509.5,0.589,-357.0,-1.0,2e-05,0.00015,True
+Linea,speed-index,cpu3x-net100mbps,CSR,linea-csr,SSG,linea-next,1298.0,557.5,0.43,-731.0,-1.0,1e-05,0.00012,True
+Linea,speed-index,cpu4x-net100mbps,CSR,linea-csr,SSG,linea-next,1662.5,701.0,0.422,-950.5,-1.0,2e-05,0.00015,True
+Linea,speed-index,cpu6x-net100mbps,CSR,linea-csr,SSG,linea-next,2796.5,1182.0,0.423,-1647.0,-1.0,1e-05,0.00012,True
+Linea,speed-index,cpu1x-net10mbps,CSR,linea-csr,SSG,linea-next,674.5,545.0,0.808,-138.5,-0.944,0.00011,0.00032,True
+Linea,speed-index,cpu1x-net1mbps,CSR,linea-csr,SSG,linea-next,6798.0,4444.0,0.654,-2359.0,-1.0,2e-05,0.00015,True
+Linea,speed-index,cpu1x-net100kbps,CSR,linea-csr,SSG,linea-next,68822.5,48670.0,0.707,-20128.5,-1.0,1e-05,0.00012,True
+Linea,speed-index,cpu2x-net10mbps,CSR,linea-csr,SSG,linea-next,993.5,695.0,0.7,-324.0,-1.0,2e-05,0.00015,True
+Linea,speed-index,cpu3x-net1mbps,CSR,linea-csr,SSG,linea-next,6959.0,4589.0,0.659,-2339.0,-1.0,0.00017,0.00035,True
+Linea,speed-index,cpu4x-net100kbps,CSR,linea-csr,SSG,linea-next,69520.5,48971.5,0.704,-20557.5,-1.0,1e-05,0.00012,True
+Linea,interactive,cpu1x-net100mbps,CSR,linea-csr,SSG,linea-next,1159.29,1248.25,1.077,114.67,0.4,0.14314,0.14314,False
+Linea,interactive,cpu2x-net100mbps,CSR,linea-csr,SSG,linea-next,2303.32,2924.46,1.27,690.42,1.0,2e-05,0.00019,True
+Linea,interactive,cpu3x-net100mbps,CSR,linea-csr,SSG,linea-next,3300.26,4233.78,1.283,943.25,0.88,0.00032,0.00162,True
+Linea,interactive,cpu4x-net100mbps,CSR,linea-csr,SSG,linea-next,4396.9,6052.09,1.376,1617.82,1.0,2e-05,0.00019,True
+Linea,interactive,cpu6x-net100mbps,CSR,linea-csr,SSG,linea-next,7311.61,8459.64,1.157,1080.25,0.64,0.01469,0.02938,True
+Linea,interactive,cpu1x-net10mbps,CSR,linea-csr,SSG,linea-next,1252.05,1898.11,1.516,663.8,0.733,0.00567,0.01702,True
+Linea,interactive,cpu1x-net1mbps,CSR,linea-csr,SSG,linea-next,8965.08,11851.71,1.322,2901.24,1.0,2e-05,0.00019,True
+Linea,interactive,cpu1x-net100kbps,CSR,linea-csr,SSG,linea-next,86510.28,112753.24,1.303,26251.17,1.0,1e-05,0.00012,True
+Linea,interactive,cpu2x-net10mbps,CSR,linea-csr,SSG,linea-next,2424.08,3242.65,1.338,870.43,0.867,0.00065,0.0026,True
+Linea,interactive,cpu3x-net1mbps,CSR,linea-csr,SSG,linea-next,10684.02,13850.81,1.296,3125.19,1.0,0.00017,0.00105,True
+Linea,interactive,cpu4x-net100kbps,CSR,linea-csr,SSG,linea-next,104472.5,127213.4,1.218,22737.96,1.0,1e-05,0.00012,True
+Nexus,largest-contentful-paint,cpu1x-net100mbps,CSR,linkup-frontend,SSG,linkup-next,1939.04,1313.54,0.677,-592.7,-0.875,0.00087,0.00087,True
+Nexus,largest-contentful-paint,cpu2x-net100mbps,CSR,linkup-frontend,SSG,linkup-next,3961.13,1905.59,0.481,-2077.55,-1.0,2e-05,0.00012,True
+Nexus,largest-contentful-paint,cpu3x-net100mbps,CSR,linkup-frontend,SSG,linkup-next,6147.62,2808.61,0.457,-3337.49,-1.0,1e-05,0.00012,True
+Nexus,largest-contentful-paint,cpu4x-net100mbps,CSR,linkup-frontend,SSG,linkup-next,7980.12,3530.74,0.442,-4462.94,-1.0,4e-05,0.00012,True
+Nexus,largest-contentful-paint,cpu6x-net100mbps,CSR,linkup-frontend,SSG,linkup-next,13843.88,5745.15,0.415,-8201.17,-1.0,1e-05,0.00012,True
+Nexus,largest-contentful-paint,cpu1x-net10mbps,CSR,linkup-frontend,SSG,linkup-next,2422.24,1366.38,0.564,-1079.39,-1.0,2e-05,0.00012,True
+Nexus,largest-contentful-paint,cpu1x-net1mbps,CSR,linkup-frontend,SSG,linkup-next,8557.93,4872.27,0.569,-3683.69,-1.0,1e-05,0.00012,True
+Nexus,largest-contentful-paint,cpu1x-net100kbps,CSR,linkup-frontend,SSG,linkup-next,72138.45,43129.13,0.598,-29005.3,-1.0,1e-05,0.00012,True
+Nexus,largest-contentful-paint,cpu2x-net10mbps,CSR,linkup-frontend,SSG,linkup-next,4437.29,1985.93,0.448,-2421.98,-1.0,2e-05,0.00012,True
+Nexus,largest-contentful-paint,cpu3x-net1mbps,CSR,linkup-frontend,SSG,linkup-next,12527.64,5565.17,0.444,-6917.52,-1.0,1e-05,0.00012,True
+Nexus,largest-contentful-paint,cpu4x-net100kbps,CSR,linkup-frontend,SSG,linkup-next,77721.45,44200.29,0.569,-33412.63,-1.0,1e-05,0.00012,True
+Nexus,first-contentful-paint,cpu1x-net100mbps,CSR,linkup-frontend,SSG,linkup-next,387.04,1288.56,3.329,903.91,1.0,5e-05,0.00012,True
+Nexus,first-contentful-paint,cpu2x-net100mbps,CSR,linkup-frontend,SSG,linkup-next,785.89,1855.51,2.361,1094.44,1.0,2e-05,0.00012,True
+Nexus,first-contentful-paint,cpu3x-net100mbps,CSR,linkup-frontend,SSG,linkup-next,1144.09,2750.23,2.404,1607.35,1.0,1e-05,0.00012,True
+Nexus,first-contentful-paint,cpu4x-net100mbps,CSR,linkup-frontend,SSG,linkup-next,1454.74,3430.61,2.358,1981.14,1.0,4e-05,0.00012,True
+Nexus,first-contentful-paint,cpu6x-net100mbps,CSR,linkup-frontend,SSG,linkup-next,2318.65,5624.36,2.426,3239.73,1.0,1e-05,0.00012,True
+Nexus,first-contentful-paint,cpu1x-net10mbps,CSR,linkup-frontend,SSG,linkup-next,587.05,1349.71,2.299,750.11,1.0,2e-05,0.00012,True
+Nexus,first-contentful-paint,cpu1x-net1mbps,CSR,linkup-frontend,SSG,linkup-next,2460.59,4532.14,1.842,2053.73,1.0,1e-05,0.00012,True
+Nexus,first-contentful-paint,cpu1x-net100kbps,CSR,linkup-frontend,SSG,linkup-next,21488.57,37648.66,1.752,16158.15,1.0,1e-05,0.00012,True
+Nexus,first-contentful-paint,cpu2x-net10mbps,CSR,linkup-frontend,SSG,linkup-next,862.78,1949.85,2.26,1062.14,1.0,2e-05,0.00012,True
+Nexus,first-contentful-paint,cpu3x-net1mbps,CSR,linkup-frontend,SSG,linkup-next,2982.15,5490.14,1.841,2499.48,1.0,1e-05,0.00012,True
+Nexus,first-contentful-paint,cpu4x-net100kbps,CSR,linkup-frontend,SSG,linkup-next,22282.83,39216.64,1.76,16941.96,1.0,1e-05,0.00012,True
+Nexus,speed-index,cpu1x-net100mbps,CSR,linkup-frontend,SSG,linkup-next,941.0,1278.0,1.358,343.0,1.0,5e-05,0.00027,True
+Nexus,speed-index,cpu2x-net100mbps,CSR,linkup-frontend,SSG,linkup-next,1851.0,1844.5,0.996,-14.5,-0.133,0.64502,0.80036,False
+Nexus,speed-index,cpu3x-net100mbps,CSR,linkup-frontend,SSG,linkup-next,2875.0,2722.5,0.947,-164.0,-0.68,0.00893,0.02679,True
+Nexus,speed-index,cpu4x-net100mbps,CSR,linkup-frontend,SSG,linkup-next,3789.0,3404.0,0.898,-385.0,-0.877,0.00078,0.00325,True
+Nexus,speed-index,cpu6x-net100mbps,CSR,linkup-frontend,SSG,linkup-next,6345.0,5588.0,0.881,-880.0,-0.98,2e-05,0.00015,True
+Nexus,speed-index,cpu1x-net10mbps,CSR,linkup-frontend,SSG,linkup-next,1251.0,1342.0,1.073,70.0,0.244,0.40018,0.80036,False
+Nexus,speed-index,cpu1x-net1mbps,CSR,linkup-frontend,SSG,linkup-next,4907.0,4515.0,0.92,-394.0,-1.0,1e-05,0.00012,True
+Nexus,speed-index,cpu1x-net100kbps,CSR,linkup-frontend,SSG,linkup-next,21078.0,37687.0,1.788,16603.0,1.0,1e-05,0.00012,True
+Nexus,speed-index,cpu2x-net10mbps,CSR,linkup-frontend,SSG,linkup-next,2143.0,1935.0,0.903,-215.0,-0.867,0.00065,0.00325,True
+Nexus,speed-index,cpu3x-net1mbps,CSR,linkup-frontend,SSG,linkup-next,6716.0,5445.5,0.811,-1244.5,-1.0,1e-05,0.00012,True
+Nexus,speed-index,cpu4x-net100kbps,CSR,linkup-frontend,SSG,linkup-next,21573.0,39207.0,1.817,17622.0,1.0,1e-05,0.00012,True
+Nexus,interactive,cpu1x-net100mbps,CSR,linkup-frontend,SSG,linkup-next,1760.44,1288.56,0.732,-444.28,-0.75,0.00622,0.00622,True
+Nexus,interactive,cpu2x-net100mbps,CSR,linkup-frontend,SSG,linkup-next,3718.86,1855.51,0.499,-1848.36,-1.0,2e-05,0.00012,True
+Nexus,interactive,cpu3x-net100mbps,CSR,linkup-frontend,SSG,linkup-next,5834.84,2898.7,0.497,-2946.42,-1.0,1e-05,0.00012,True
+Nexus,interactive,cpu4x-net100mbps,CSR,linkup-frontend,SSG,linkup-next,7654.63,3679.66,0.481,-4023.9,-1.0,4e-05,0.00012,True
+Nexus,interactive,cpu6x-net100mbps,CSR,linkup-frontend,SSG,linkup-next,13556.76,6158.76,0.454,-7542.61,-1.0,1e-05,0.00012,True
+Nexus,interactive,cpu1x-net10mbps,CSR,linkup-frontend,SSG,linkup-next,2234.41,1349.71,0.604,-920.28,-1.0,2e-05,0.00012,True
+Nexus,interactive,cpu1x-net1mbps,CSR,linkup-frontend,SSG,linkup-next,7912.93,4532.14,0.573,-3399.58,-1.0,1e-05,0.00012,True
+Nexus,interactive,cpu1x-net100kbps,CSR,linkup-frontend,SSG,linkup-next,21488.57,37648.66,1.752,16158.15,1.0,1e-05,0.00012,True
+Nexus,interactive,cpu2x-net10mbps,CSR,linkup-frontend,SSG,linkup-next,4112.51,1949.85,0.474,-2157.68,-1.0,2e-05,0.00012,True
+Nexus,interactive,cpu3x-net1mbps,CSR,linkup-frontend,SSG,linkup-next,11854.27,5627.78,0.475,-6184.09,-1.0,1e-05,0.00012,True
+Nexus,interactive,cpu4x-net100kbps,CSR,linkup-frontend,SSG,linkup-next,37713.83,43463.91,1.152,5702.97,1.0,1e-05,0.00012,True
+Pokédex,largest-contentful-paint,cpu1x-net100mbps,CSR,pokedex-csr,SSR,pokedex-ssr,133.25,888.59,6.669,753.48,1.0,2e-05,0.00058,True
+Pokédex,largest-contentful-paint,cpu2x-net100mbps,CSR,pokedex-csr,SSR,pokedex-ssr,216.44,924.81,4.273,698.76,1.0,1e-05,0.00036,True
+Pokédex,largest-contentful-paint,cpu3x-net100mbps,CSR,pokedex-csr,SSR,pokedex-ssr,327.54,875.26,2.672,564.67,1.0,2e-05,0.00058,True
+Pokédex,largest-contentful-paint,cpu4x-net100mbps,CSR,pokedex-csr,SSR,pokedex-ssr,324.02,952.38,2.939,683.97,1.0,2e-05,0.00058,True
+Pokédex,largest-contentful-paint,cpu6x-net100mbps,CSR,pokedex-csr,SSR,pokedex-ssr,572.52,1412.31,2.467,751.37,1.0,1e-05,0.00036,True
+Pokédex,largest-contentful-paint,cpu1x-net10mbps,CSR,pokedex-csr,SSR,pokedex-ssr,135.47,607.94,4.488,465.7,1.0,1e-05,0.00036,True
+Pokédex,largest-contentful-paint,cpu1x-net1mbps,CSR,pokedex-csr,SSR,pokedex-ssr,190.53,865.42,4.542,660.66,1.0,0.0001,0.00144,True
+Pokédex,largest-contentful-paint,cpu1x-net100kbps,CSR,pokedex-csr,SSR,pokedex-ssr,2011.15,2375.68,1.181,365.2,1.0,4e-05,0.00082,True
+Pokédex,largest-contentful-paint,cpu2x-net10mbps,CSR,pokedex-csr,SSR,pokedex-ssr,222.04,709.02,3.193,487.21,1.0,2e-05,0.00058,True
+Pokédex,largest-contentful-paint,cpu3x-net1mbps,CSR,pokedex-csr,SSR,pokedex-ssr,334.8,844.51,2.522,517.06,1.0,2e-05,0.00058,True
+Pokédex,largest-contentful-paint,cpu4x-net100kbps,CSR,pokedex-csr,SSR,pokedex-ssr,1964.77,2482.05,1.263,459.86,0.88,0.00032,0.00357,True
+Pokédex,largest-contentful-paint,cpu1x-net100mbps,CSR,pokedex-csr,SSG,pokedex-ssg,133.25,159.84,1.2,29.97,0.639,0.0274,0.16438,False
+Pokédex,largest-contentful-paint,cpu2x-net100mbps,CSR,pokedex-csr,SSG,pokedex-ssg,216.44,265.48,1.227,42.67,0.62,0.01854,0.1298,False
+Pokédex,largest-contentful-paint,cpu3x-net100mbps,CSR,pokedex-csr,SSG,pokedex-ssg,327.54,322.05,0.983,-11.07,-0.133,0.66072,1.0,False
+Pokédex,largest-contentful-paint,cpu4x-net100mbps,CSR,pokedex-csr,SSG,pokedex-ssg,324.02,402.33,1.242,62.88,0.42,0.12301,0.49202,False
+Pokédex,largest-contentful-paint,cpu6x-net100mbps,CSR,pokedex-csr,SSG,pokedex-ssg,572.52,578.09,1.01,-13.29,-0.06,0.85343,1.0,False
+Pokédex,largest-contentful-paint,cpu1x-net10mbps,CSR,pokedex-csr,SSG,pokedex-ssg,135.47,157.05,1.159,12.76,0.286,0.36384,1.0,False
+Pokédex,largest-contentful-paint,cpu1x-net1mbps,CSR,pokedex-csr,SSG,pokedex-ssg,190.53,246.39,1.293,52.49,0.929,0.00124,0.01243,True
+Pokédex,largest-contentful-paint,cpu1x-net100kbps,CSR,pokedex-csr,SSG,pokedex-ssg,2011.15,1725.04,0.858,-285.52,-0.822,0.00145,0.01306,True
+Pokédex,largest-contentful-paint,cpu2x-net10mbps,CSR,pokedex-csr,SSG,pokedex-ssg,222.04,278.25,1.253,53.62,0.467,0.09472,0.4736,False
+Pokédex,largest-contentful-paint,cpu3x-net1mbps,CSR,pokedex-csr,SSG,pokedex-ssg,334.8,408.45,1.22,72.38,0.975,9e-05,0.00137,True
+Pokédex,largest-contentful-paint,cpu4x-net100kbps,CSR,pokedex-csr,SSG,pokedex-ssg,1964.77,1753.28,0.892,-197.2,-0.756,0.00414,0.03308,True
+Pokédex,largest-contentful-paint,cpu1x-net100mbps,SSR,pokedex-ssr,SSG,pokedex-ssg,888.59,159.84,0.18,-720.53,-1.0,5e-05,0.00082,True
+Pokédex,largest-contentful-paint,cpu2x-net100mbps,SSR,pokedex-ssr,SSG,pokedex-ssg,924.81,265.48,0.287,-659.17,-1.0,1e-05,0.00036,True
+Pokédex,largest-contentful-paint,cpu3x-net100mbps,SSR,pokedex-ssr,SSG,pokedex-ssg,875.26,322.05,0.368,-597.2,-1.0,1e-05,0.00036,True
+Pokédex,largest-contentful-paint,cpu4x-net100mbps,SSR,pokedex-ssr,SSG,pokedex-ssg,952.38,402.33,0.422,-602.59,-1.0,2e-05,0.00058,True
+Pokédex,largest-contentful-paint,cpu6x-net100mbps,SSR,pokedex-ssr,SSG,pokedex-ssg,1412.31,578.09,0.409,-728.41,-0.92,0.00013,0.00156,True
+Pokédex,largest-contentful-paint,cpu1x-net10mbps,SSR,pokedex-ssr,SSG,pokedex-ssg,607.94,157.05,0.258,-460.64,-1.0,0.0001,0.00144,True
+Pokédex,largest-contentful-paint,cpu1x-net1mbps,SSR,pokedex-ssr,SSG,pokedex-ssg,865.42,246.39,0.285,-630.06,-1.0,5e-05,0.00082,True
+Pokédex,largest-contentful-paint,cpu1x-net100kbps,SSR,pokedex-ssr,SSG,pokedex-ssg,2375.68,1725.04,0.726,-646.09,-1.0,2e-05,0.00058,True
+Pokédex,largest-contentful-paint,cpu2x-net10mbps,SSR,pokedex-ssr,SSG,pokedex-ssg,709.02,278.25,0.392,-455.5,-1.0,1e-05,0.00036,True
+Pokédex,largest-contentful-paint,cpu3x-net1mbps,SSR,pokedex-ssr,SSG,pokedex-ssg,844.51,408.45,0.484,-437.14,-1.0,8e-05,0.00132,True
+Pokédex,largest-contentful-paint,cpu4x-net100kbps,SSR,pokedex-ssr,SSG,pokedex-ssg,2482.05,1753.28,0.706,-659.35,-0.978,4e-05,0.00082,True
+Pokédex,first-contentful-paint,cpu1x-net100mbps,CSR,pokedex-csr,SSR,pokedex-ssr,133.25,888.59,6.669,753.48,1.0,2e-05,0.00058,True
+Pokédex,first-contentful-paint,cpu2x-net100mbps,CSR,pokedex-csr,SSR,pokedex-ssr,216.44,924.81,4.273,698.76,1.0,1e-05,0.00036,True
+Pokédex,first-contentful-paint,cpu3x-net100mbps,CSR,pokedex-csr,SSR,pokedex-ssr,327.54,875.26,2.672,564.67,1.0,2e-05,0.00058,True
+Pokédex,first-contentful-paint,cpu4x-net100mbps,CSR,pokedex-csr,SSR,pokedex-ssr,324.02,952.38,2.939,683.97,1.0,2e-05,0.00058,True
+Pokédex,first-contentful-paint,cpu6x-net100mbps,CSR,pokedex-csr,SSR,pokedex-ssr,572.52,1412.31,2.467,751.37,1.0,1e-05,0.00036,True
+Pokédex,first-contentful-paint,cpu1x-net10mbps,CSR,pokedex-csr,SSR,pokedex-ssr,135.47,607.94,4.488,465.7,1.0,1e-05,0.00036,True
+Pokédex,first-contentful-paint,cpu1x-net1mbps,CSR,pokedex-csr,SSR,pokedex-ssr,190.53,865.42,4.542,660.66,1.0,0.0001,0.00144,True
+Pokédex,first-contentful-paint,cpu1x-net100kbps,CSR,pokedex-csr,SSR,pokedex-ssr,2011.15,2375.68,1.181,365.2,1.0,4e-05,0.00082,True
+Pokédex,first-contentful-paint,cpu2x-net10mbps,CSR,pokedex-csr,SSR,pokedex-ssr,222.04,709.02,3.193,487.21,1.0,2e-05,0.00058,True
+Pokédex,first-contentful-paint,cpu3x-net1mbps,CSR,pokedex-csr,SSR,pokedex-ssr,334.8,844.51,2.522,517.06,1.0,2e-05,0.00058,True
+Pokédex,first-contentful-paint,cpu4x-net100kbps,CSR,pokedex-csr,SSR,pokedex-ssr,1964.77,2482.05,1.263,459.86,0.88,0.00032,0.00357,True
+Pokédex,first-contentful-paint,cpu1x-net100mbps,CSR,pokedex-csr,SSG,pokedex-ssg,133.25,159.84,1.2,29.97,0.639,0.0274,0.16438,False
+Pokédex,first-contentful-paint,cpu2x-net100mbps,CSR,pokedex-csr,SSG,pokedex-ssg,216.44,265.48,1.227,42.67,0.62,0.01854,0.1298,False
+Pokédex,first-contentful-paint,cpu3x-net100mbps,CSR,pokedex-csr,SSG,pokedex-ssg,327.54,322.05,0.983,-11.07,-0.133,0.66072,1.0,False
+Pokédex,first-contentful-paint,cpu4x-net100mbps,CSR,pokedex-csr,SSG,pokedex-ssg,324.02,402.33,1.242,62.88,0.42,0.12301,0.49202,False
+Pokédex,first-contentful-paint,cpu6x-net100mbps,CSR,pokedex-csr,SSG,pokedex-ssg,572.52,517.38,0.904,-52.51,-0.16,0.57874,1.0,False
+Pokédex,first-contentful-paint,cpu1x-net10mbps,CSR,pokedex-csr,SSG,pokedex-ssg,135.47,157.05,1.159,12.76,0.286,0.36384,1.0,False
+Pokédex,first-contentful-paint,cpu1x-net1mbps,CSR,pokedex-csr,SSG,pokedex-ssg,190.53,246.39,1.293,52.49,0.929,0.00124,0.01243,True
+Pokédex,first-contentful-paint,cpu1x-net100kbps,CSR,pokedex-csr,SSG,pokedex-ssg,2011.15,1725.04,0.858,-285.52,-0.822,0.00145,0.01306,True
+Pokédex,first-contentful-paint,cpu2x-net10mbps,CSR,pokedex-csr,SSG,pokedex-ssg,222.04,278.25,1.253,53.62,0.467,0.09472,0.4736,False
+Pokédex,first-contentful-paint,cpu3x-net1mbps,CSR,pokedex-csr,SSG,pokedex-ssg,334.8,408.45,1.22,72.38,0.975,9e-05,0.00137,True
+Pokédex,first-contentful-paint,cpu4x-net100kbps,CSR,pokedex-csr,SSG,pokedex-ssg,1964.77,1753.28,0.892,-197.2,-0.756,0.00414,0.03308,True
+Pokédex,first-contentful-paint,cpu1x-net100mbps,SSR,pokedex-ssr,SSG,pokedex-ssg,888.59,159.84,0.18,-720.53,-1.0,5e-05,0.00082,True
+Pokédex,first-contentful-paint,cpu2x-net100mbps,SSR,pokedex-ssr,SSG,pokedex-ssg,924.81,265.48,0.287,-659.17,-1.0,1e-05,0.00036,True
+Pokédex,first-contentful-paint,cpu3x-net100mbps,SSR,pokedex-ssr,SSG,pokedex-ssg,875.26,322.05,0.368,-597.2,-1.0,1e-05,0.00036,True
+Pokédex,first-contentful-paint,cpu4x-net100mbps,SSR,pokedex-ssr,SSG,pokedex-ssg,952.38,402.33,0.422,-602.59,-1.0,2e-05,0.00058,True
+Pokédex,first-contentful-paint,cpu6x-net100mbps,SSR,pokedex-ssr,SSG,pokedex-ssg,1412.31,517.38,0.366,-754.35,-0.92,0.00013,0.00156,True
+Pokédex,first-contentful-paint,cpu1x-net10mbps,SSR,pokedex-ssr,SSG,pokedex-ssg,607.94,157.05,0.258,-460.64,-1.0,0.0001,0.00144,True
+Pokédex,first-contentful-paint,cpu1x-net1mbps,SSR,pokedex-ssr,SSG,pokedex-ssg,865.42,246.39,0.285,-630.06,-1.0,5e-05,0.00082,True
+Pokédex,first-contentful-paint,cpu1x-net100kbps,SSR,pokedex-ssr,SSG,pokedex-ssg,2375.68,1725.04,0.726,-646.09,-1.0,2e-05,0.00058,True
+Pokédex,first-contentful-paint,cpu2x-net10mbps,SSR,pokedex-ssr,SSG,pokedex-ssg,709.02,278.25,0.392,-455.5,-1.0,1e-05,0.00036,True
+Pokédex,first-contentful-paint,cpu3x-net1mbps,SSR,pokedex-ssr,SSG,pokedex-ssg,844.51,408.45,0.484,-437.14,-1.0,8e-05,0.00132,True
+Pokédex,first-contentful-paint,cpu4x-net100kbps,SSR,pokedex-ssr,SSG,pokedex-ssg,2482.05,1753.28,0.706,-659.35,-0.978,4e-05,0.00082,True
+Pokédex,speed-index,cpu1x-net100mbps,CSR,pokedex-csr,SSR,pokedex-ssr,231.0,894.5,3.872,669.0,1.0,2e-05,0.00056,True
+Pokédex,speed-index,cpu2x-net100mbps,CSR,pokedex-csr,SSR,pokedex-ssr,428.5,936.5,2.186,508.0,1.0,1e-05,0.00036,True
+Pokédex,speed-index,cpu3x-net100mbps,CSR,pokedex-csr,SSR,pokedex-ssr,702.0,902.0,1.285,223.5,1.0,2e-05,0.00056,True
+Pokédex,speed-index,cpu4x-net100mbps,CSR,pokedex-csr,SSR,pokedex-ssr,850.0,1015.0,1.194,284.0,0.711,0.00762,0.0381,True
+Pokédex,speed-index,cpu6x-net100mbps,CSR,pokedex-csr,SSR,pokedex-ssr,1574.5,1527.0,0.97,-108.0,-0.2,0.48125,1.0,False
+Pokédex,speed-index,cpu1x-net10mbps,CSR,pokedex-csr,SSR,pokedex-ssr,225.0,619.0,2.751,392.0,1.0,1e-05,0.00036,True
+Pokédex,speed-index,cpu1x-net1mbps,CSR,pokedex-csr,SSR,pokedex-ssr,485.0,871.0,1.796,372.5,1.0,0.0001,0.00165,True
+Pokédex,speed-index,cpu1x-net100kbps,CSR,pokedex-csr,SSR,pokedex-ssr,2087.0,2627.0,1.259,540.0,1.0,4e-05,0.0009,True
+Pokédex,speed-index,cpu2x-net10mbps,CSR,pokedex-csr,SSR,pokedex-ssr,422.0,727.5,1.724,317.0,0.933,0.00015,0.00197,True
+Pokédex,speed-index,cpu3x-net1mbps,CSR,pokedex-csr,SSR,pokedex-ssr,871.5,859.0,0.986,-6.5,-0.067,0.84211,1.0,False
+Pokédex,speed-index,cpu4x-net100kbps,CSR,pokedex-csr,SSR,pokedex-ssr,2040.5,2758.0,1.352,663.0,0.9,0.00021,0.00226,True
+Pokédex,speed-index,cpu1x-net100mbps,CSR,pokedex-csr,SSG,pokedex-ssg,231.0,166.0,0.719,-52.0,-0.861,0.0014,0.00839,True
+Pokédex,speed-index,cpu2x-net100mbps,CSR,pokedex-csr,SSG,pokedex-ssg,428.5,281.5,0.657,-150.0,-1.0,1e-05,0.00036,True
+Pokédex,speed-index,cpu3x-net100mbps,CSR,pokedex-csr,SSG,pokedex-ssg,702.0,356.5,0.508,-353.0,-1.0,2e-05,0.00056,True
+Pokédex,speed-index,cpu4x-net100mbps,CSR,pokedex-csr,SSG,pokedex-ssg,850.0,467.0,0.549,-392.5,-1.0,1e-05,0.00036,True
+Pokédex,speed-index,cpu6x-net100mbps,CSR,pokedex-csr,SSG,pokedex-ssg,1574.5,617.5,0.392,-952.5,-0.96,4e-05,0.00091,True
+Pokédex,speed-index,cpu1x-net10mbps,CSR,pokedex-csr,SSG,pokedex-ssg,225.0,164.0,0.729,-66.0,-1.0,0.0001,0.00165,True
+Pokédex,speed-index,cpu1x-net1mbps,CSR,pokedex-csr,SSG,pokedex-ssg,485.0,253.5,0.523,-239.0,-1.0,0.00031,0.00234,True
+Pokédex,speed-index,cpu1x-net100kbps,CSR,pokedex-csr,SSG,pokedex-ssg,2087.0,1930.5,0.925,-157.5,-0.4,0.15017,0.60066,False
+Pokédex,speed-index,cpu2x-net10mbps,CSR,pokedex-csr,SSG,pokedex-ssg,422.0,285.0,0.675,-139.5,-0.911,0.00026,0.00234,True
+Pokédex,speed-index,cpu3x-net1mbps,CSR,pokedex-csr,SSG,pokedex-ssg,871.5,423.0,0.485,-451.0,-1.0,5e-05,0.00091,True
+Pokédex,speed-index,cpu4x-net100kbps,CSR,pokedex-csr,SSG,pokedex-ssg,2040.5,2029.0,0.994,-50.5,-0.089,0.78019,1.0,False
+Pokédex,speed-index,cpu1x-net100mbps,SSR,pokedex-ssr,SSG,pokedex-ssg,894.5,166.0,0.186,-720.0,-1.0,5e-05,0.00091,True
+Pokédex,speed-index,cpu2x-net100mbps,SSR,pokedex-ssr,SSG,pokedex-ssg,936.5,281.5,0.301,-655.5,-1.0,1e-05,0.00036,True
+Pokédex,speed-index,cpu3x-net100mbps,SSR,pokedex-ssr,SSG,pokedex-ssg,902.0,356.5,0.395,-585.0,-1.0,1e-05,0.00036,True
+Pokédex,speed-index,cpu4x-net100mbps,SSR,pokedex-ssr,SSG,pokedex-ssg,1015.0,467.0,0.46,-574.0,-1.0,2e-05,0.00056,True
+Pokédex,speed-index,cpu6x-net100mbps,SSR,pokedex-ssr,SSG,pokedex-ssg,1527.0,617.5,0.404,-793.5,-0.9,0.00021,0.00226,True
+Pokédex,speed-index,cpu1x-net10mbps,SSR,pokedex-ssr,SSG,pokedex-ssg,619.0,164.0,0.265,-469.0,-1.0,0.0001,0.00165,True
+Pokédex,speed-index,cpu1x-net1mbps,SSR,pokedex-ssr,SSG,pokedex-ssg,871.0,253.5,0.291,-621.0,-1.0,5e-05,0.00091,True
+Pokédex,speed-index,cpu1x-net100kbps,SSR,pokedex-ssr,SSG,pokedex-ssg,2627.0,1930.5,0.735,-587.5,-0.933,0.00015,0.00197,True
+Pokédex,speed-index,cpu2x-net10mbps,SSR,pokedex-ssr,SSG,pokedex-ssg,727.5,285.0,0.392,-459.0,-1.0,1e-05,0.00036,True
+Pokédex,speed-index,cpu3x-net1mbps,SSR,pokedex-ssr,SSG,pokedex-ssg,859.0,423.0,0.492,-437.5,-1.0,8e-05,0.0014,True
+Pokédex,speed-index,cpu4x-net100kbps,SSR,pokedex-ssr,SSG,pokedex-ssg,2758.0,2029.0,0.736,-710.0,-0.911,0.00026,0.00234,True
+Pokédex,interactive,cpu1x-net100mbps,CSR,pokedex-csr,SSR,pokedex-ssr,452.84,1056.38,2.333,622.97,1.0,2e-05,0.00063,True
+Pokédex,interactive,cpu2x-net100mbps,CSR,pokedex-csr,SSR,pokedex-ssr,1082.03,1750.21,1.618,662.94,1.0,1e-05,0.00036,True
+Pokédex,interactive,cpu3x-net100mbps,CSR,pokedex-csr,SSR,pokedex-ssr,1943.91,2617.99,1.347,676.97,1.0,2e-05,0.00063,True
+Pokédex,interactive,cpu4x-net100mbps,CSR,pokedex-csr,SSR,pokedex-ssr,2920.97,3706.34,1.269,855.07,1.0,2e-05,0.00063,True
+Pokédex,interactive,cpu6x-net100mbps,CSR,pokedex-csr,SSR,pokedex-ssr,5603.84,6784.02,1.211,1250.65,0.76,0.00288,0.03167,True
+Pokédex,interactive,cpu1x-net10mbps,CSR,pokedex-csr,SSR,pokedex-ssr,442.28,818.06,1.85,370.39,1.0,1e-05,0.00036,True
+Pokédex,interactive,cpu1x-net1mbps,CSR,pokedex-csr,SSR,pokedex-ssr,1356.24,2475.86,1.826,1105.15,1.0,0.0001,0.00185,True
+Pokédex,interactive,cpu1x-net100kbps,CSR,pokedex-csr,SSR,pokedex-ssr,11425.83,36645.71,3.207,25107.86,1.0,4e-05,0.0009,True
+Pokédex,interactive,cpu2x-net10mbps,CSR,pokedex-csr,SSR,pokedex-ssr,1064.2,1611.29,1.514,578.66,1.0,2e-05,0.00063,True
+Pokédex,interactive,cpu3x-net1mbps,CSR,pokedex-csr,SSR,pokedex-ssr,2597.44,2990.16,1.151,363.56,0.867,0.00065,0.00844,True
+Pokédex,interactive,cpu4x-net100kbps,CSR,pokedex-csr,SSR,pokedex-ssr,13057.65,37640.9,2.883,24578.19,1.0,1e-05,0.00036,True
+Pokédex,interactive,cpu1x-net100mbps,CSR,pokedex-csr,SSG,pokedex-ssg,452.84,282.82,0.625,-154.71,-0.944,0.00033,0.00466,True
+Pokédex,interactive,cpu2x-net100mbps,CSR,pokedex-csr,SSG,pokedex-ssg,1082.03,1142.42,1.056,53.21,0.28,0.315,0.63,False
+Pokédex,interactive,cpu3x-net100mbps,CSR,pokedex-csr,SSG,pokedex-ssg,1943.91,2162.57,1.112,255.23,0.711,0.00762,0.06859,False
+Pokédex,interactive,cpu4x-net100mbps,CSR,pokedex-csr,SSG,pokedex-ssg,2920.97,3484.14,1.193,590.89,0.94,8e-05,0.00144,True
+Pokédex,interactive,cpu6x-net100mbps,CSR,pokedex-csr,SSG,pokedex-ssg,5603.84,4413.53,0.788,-1220.1,-0.4,0.14314,0.5332,False
+Pokédex,interactive,cpu1x-net10mbps,CSR,pokedex-csr,SSG,pokedex-ssg,442.28,316.54,0.716,-116.96,-1.0,0.0001,0.00185,True
+Pokédex,interactive,cpu1x-net1mbps,CSR,pokedex-csr,SSG,pokedex-ssg,1356.24,1920.34,1.416,534.11,1.0,0.00031,0.00466,True
+Pokédex,interactive,cpu1x-net100kbps,CSR,pokedex-csr,SSG,pokedex-ssg,11425.83,36308.03,3.178,24759.33,1.0,2e-05,0.00063,True
+Pokédex,interactive,cpu2x-net10mbps,CSR,pokedex-csr,SSG,pokedex-ssg,1064.2,1184.1,1.113,113.05,0.556,0.04347,0.21737,False
+Pokédex,interactive,cpu3x-net1mbps,CSR,pokedex-csr,SSG,pokedex-ssg,2597.44,2639.34,1.016,18.58,0.125,0.69647,0.69647,False
+Pokédex,interactive,cpu4x-net100kbps,CSR,pokedex-csr,SSG,pokedex-ssg,13057.65,37533.22,2.874,24460.15,1.0,2e-05,0.00063,True
+Pokédex,interactive,cpu1x-net100mbps,SSR,pokedex-ssr,SSG,pokedex-ssg,1056.38,282.82,0.268,-768.47,-1.0,5e-05,0.00096,True
+Pokédex,interactive,cpu2x-net100mbps,SSR,pokedex-ssr,SSG,pokedex-ssg,1750.21,1142.42,0.653,-620.0,-1.0,1e-05,0.00036,True
+Pokédex,interactive,cpu3x-net100mbps,SSR,pokedex-ssr,SSG,pokedex-ssg,2617.99,2162.57,0.826,-394.95,-0.8,0.0015,0.01806,True
+Pokédex,interactive,cpu4x-net100mbps,SSR,pokedex-ssr,SSG,pokedex-ssg,3706.34,3484.14,0.94,-212.94,-0.578,0.03499,0.20992,False
+Pokédex,interactive,cpu6x-net100mbps,SSR,pokedex-ssr,SSG,pokedex-ssg,6784.02,4413.53,0.651,-2122.15,-0.72,0.0052,0.05196,False
+Pokédex,interactive,cpu1x-net10mbps,SSR,pokedex-ssr,SSG,pokedex-ssg,818.06,316.54,0.387,-496.83,-1.0,0.0001,0.00185,True
+Pokédex,interactive,cpu1x-net1mbps,SSR,pokedex-ssr,SSG,pokedex-ssg,2475.86,1920.34,0.776,-564.67,-1.0,5e-05,0.00096,True
+Pokédex,interactive,cpu1x-net100kbps,SSR,pokedex-ssr,SSG,pokedex-ssg,36645.71,36308.03,0.991,-346.14,-0.6,0.02793,0.1955,False
+Pokédex,interactive,cpu2x-net10mbps,SSR,pokedex-ssr,SSG,pokedex-ssg,1611.29,1184.1,0.735,-460.15,-0.98,2e-05,0.00063,True
+Pokédex,interactive,cpu3x-net1mbps,SSR,pokedex-ssr,SSG,pokedex-ssg,2990.16,2639.34,0.883,-372.54,-0.75,0.0079,0.06859,False
+Pokédex,interactive,cpu4x-net100kbps,SSR,pokedex-ssr,SSG,pokedex-ssg,37640.9,37533.22,0.997,-158.65,-0.422,0.1333,0.5332,False
+React Router,largest-contentful-paint,cpu1x-net100mbps,CSR,react-router-csr,SSR,react-router-ssr,489.0,574.13,1.174,72.8,0.444,0.11275,0.56377,False
+React Router,largest-contentful-paint,cpu2x-net100mbps,CSR,react-router-csr,SSR,react-router-ssr,637.13,688.67,1.081,35.81,0.306,0.32127,0.76126,False
+React Router,largest-contentful-paint,cpu3x-net100mbps,CSR,react-router-csr,SSR,react-router-ssr,747.12,776.75,1.04,37.13,0.139,0.67297,0.76126,False
+React Router,largest-contentful-paint,cpu4x-net100mbps,CSR,react-router-csr,SSR,react-router-ssr,884.31,957.33,1.083,71.88,0.36,0.19032,0.76126,False
+React Router,largest-contentful-paint,cpu6x-net100mbps,CSR,react-router-csr,SSR,react-router-ssr,1379.86,1993.82,1.445,537.99,0.644,0.01721,0.12048,False
+React Router,largest-contentful-paint,cpu1x-net10mbps,CSR,react-router-csr,SSR,react-router-ssr,547.8,613.87,1.121,66.9,0.605,0.03147,0.18881,False
+React Router,largest-contentful-paint,cpu1x-net1mbps,CSR,react-router-csr,SSR,react-router-ssr,789.86,904.09,1.145,115.16,0.956,9e-05,0.00095,True
+React Router,largest-contentful-paint,cpu1x-net100kbps,CSR,react-router-csr,SSR,react-router-ssr,4140.12,4380.28,1.058,229.56,0.889,0.00041,0.0037,True
+React Router,largest-contentful-paint,cpu2x-net10mbps,CSR,react-router-csr,SSR,react-router-ssr,615.84,698.39,1.134,99.14,0.64,0.01469,0.11752,False
+React Router,largest-contentful-paint,cpu3x-net1mbps,CSR,react-router-csr,SSR,react-router-ssr,947.28,1331.0,1.405,375.38,0.951,0.00016,0.00165,True
+React Router,largest-contentful-paint,cpu4x-net100kbps,CSR,react-router-csr,SSR,react-router-ssr,4556.11,4607.32,1.011,49.68,0.34,0.21756,0.76126,False
+React Router,first-contentful-paint,cpu1x-net100mbps,CSR,react-router-csr,SSR,react-router-ssr,454.82,546.03,1.201,92.69,0.867,0.00065,0.0052,True
+React Router,first-contentful-paint,cpu2x-net100mbps,CSR,react-router-csr,SSR,react-router-ssr,592.93,688.67,1.161,85.83,0.667,0.02065,0.1239,False
+React Router,first-contentful-paint,cpu3x-net100mbps,CSR,react-router-csr,SSR,react-router-ssr,727.48,776.75,1.068,74.03,0.5,0.09272,0.37088,False
+React Router,first-contentful-paint,cpu4x-net100mbps,CSR,react-router-csr,SSR,react-router-ssr,841.9,862.51,1.024,13.71,0.08,0.79594,1.0,False
+React Router,first-contentful-paint,cpu6x-net100mbps,CSR,react-router-csr,SSR,react-router-ssr,1266.51,1145.4,0.904,36.99,0.067,0.84211,1.0,False
+React Router,first-contentful-paint,cpu1x-net10mbps,CSR,react-router-csr,SSR,react-router-ssr,547.8,613.87,1.121,66.9,0.605,0.03147,0.15734,False
+React Router,first-contentful-paint,cpu1x-net1mbps,CSR,react-router-csr,SSR,react-router-ssr,789.86,904.09,1.145,115.16,0.956,9e-05,0.00095,True
+React Router,first-contentful-paint,cpu1x-net100kbps,CSR,react-router-csr,SSR,react-router-ssr,4140.12,4380.28,1.058,229.56,0.889,0.00041,0.0037,True
+React Router,first-contentful-paint,cpu2x-net10mbps,CSR,react-router-csr,SSR,react-router-ssr,593.55,698.39,1.177,102.71,0.74,0.00389,0.0272,True
+React Router,first-contentful-paint,cpu3x-net1mbps,CSR,react-router-csr,SSR,react-router-ssr,947.28,1331.0,1.405,375.38,0.951,0.00016,0.00165,True
+React Router,first-contentful-paint,cpu4x-net100kbps,CSR,react-router-csr,SSR,react-router-ssr,4556.11,4607.32,1.011,49.68,0.34,0.21756,0.65269,False
+React Router,speed-index,cpu1x-net100mbps,CSR,react-router-csr,SSR,react-router-ssr,1016.0,668.5,0.658,-368.5,-1.0,2e-05,0.00019,True
+React Router,speed-index,cpu2x-net100mbps,CSR,react-router-csr,SSR,react-router-ssr,1383.0,823.0,0.595,-575.0,-1.0,8e-05,0.00019,True
+React Router,speed-index,cpu3x-net100mbps,CSR,react-router-csr,SSR,react-router-ssr,1759.0,987.0,0.561,-769.5,-1.0,8e-05,0.00019,True
+React Router,speed-index,cpu4x-net100mbps,CSR,react-router-csr,SSR,react-router-ssr,2207.5,1206.0,0.546,-1010.5,-1.0,1e-05,0.00012,True
+React Router,speed-index,cpu6x-net100mbps,CSR,react-router-csr,SSR,react-router-ssr,3431.5,2081.0,0.606,-1363.5,-1.0,2e-05,0.00019,True
+React Router,speed-index,cpu1x-net10mbps,CSR,react-router-csr,SSR,react-router-ssr,1131.0,741.0,0.655,-381.0,-1.0,4e-05,0.00019,True
+React Router,speed-index,cpu1x-net1mbps,CSR,react-router-csr,SSR,react-router-ssr,1971.5,1029.0,0.522,-938.5,-1.0,2e-05,0.00019,True
+React Router,speed-index,cpu1x-net100kbps,CSR,react-router-csr,SSR,react-router-ssr,4224.0,4614.5,1.092,374.5,1.0,2e-05,0.00019,True
+React Router,speed-index,cpu2x-net10mbps,CSR,react-router-csr,SSR,react-router-ssr,1355.0,820.0,0.605,-533.5,-1.0,1e-05,0.00012,True
+React Router,speed-index,cpu3x-net1mbps,CSR,react-router-csr,SSR,react-router-ssr,2275.0,1457.0,0.64,-818.0,-1.0,4e-05,0.00019,True
+React Router,speed-index,cpu4x-net100kbps,CSR,react-router-csr,SSR,react-router-ssr,4605.0,4793.5,1.041,214.0,0.98,2e-05,0.00019,True
+React Router,interactive,cpu1x-net100mbps,CSR,react-router-csr,SSR,react-router-ssr,489.0,583.52,1.193,82.98,0.733,0.00567,0.01702,True
+React Router,interactive,cpu2x-net100mbps,CSR,react-router-csr,SSR,react-router-ssr,1594.4,958.1,0.601,-673.14,-1.0,8e-05,0.00058,True
+React Router,interactive,cpu3x-net100mbps,CSR,react-router-csr,SSR,react-router-ssr,2094.74,1368.9,0.653,-741.02,-1.0,8e-05,0.00058,True
+React Router,interactive,cpu4x-net100mbps,CSR,react-router-csr,SSR,react-router-ssr,2695.15,2091.22,0.776,-617.32,-1.0,1e-05,0.00012,True
+React Router,interactive,cpu6x-net100mbps,CSR,react-router-csr,SSR,react-router-ssr,4277.49,3621.22,0.847,-632.84,-0.756,0.00414,0.01654,True
+React Router,interactive,cpu1x-net10mbps,CSR,react-router-csr,SSR,react-router-ssr,623.54,715.92,1.148,128.18,0.951,0.00016,0.00082,True
+React Router,interactive,cpu1x-net1mbps,CSR,react-router-csr,SSR,react-router-ssr,799.14,967.99,1.211,181.26,1.0,2e-05,0.00019,True
+React Router,interactive,cpu1x-net100kbps,CSR,react-router-csr,SSR,react-router-ssr,5502.15,7665.28,1.393,2107.65,0.556,0.04347,0.08695,False
+React Router,interactive,cpu2x-net10mbps,CSR,react-router-csr,SSR,react-router-ssr,1583.36,971.74,0.614,-601.25,-1.0,1e-05,0.00012,True
+React Router,interactive,cpu3x-net1mbps,CSR,react-router-csr,SSR,react-router-ssr,2772.03,2494.21,0.9,-295.58,-1.0,4e-05,0.00033,True
+React Router,interactive,cpu4x-net100kbps,CSR,react-router-csr,SSR,react-router-ssr,18210.77,13041.97,0.716,-5132.26,0.0,1.0,1.0,False

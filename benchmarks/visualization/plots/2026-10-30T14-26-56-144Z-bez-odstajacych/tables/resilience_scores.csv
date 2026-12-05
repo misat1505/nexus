@@ -1,0 +1,10 @@
+site_id,app,render_mode,cpu_resilience,cpu_ci_lo,cpu_ci_hi,net_resilience,net_ci_lo,net_ci_hi
+linea-csr,Linea,csr,0.308,0.2636,0.3621,0.0779,0.0671,0.092
+linkup-frontend,Nexus,csr,0.2741,0.2641,0.2837,0.1753,0.1682,0.1822
+pokedex-csr,Pokédex,csr,0.3027,0.2719,0.3477,0.3262,0.2966,0.3515
+react-router-csr,React Router,csr,0.4154,0.3945,0.474,0.399,0.369,0.4505
+pokedex-ssr,Pokédex,ssr,0.6708,0.579,0.7438,0.5378,0.4945,0.57
+react-router-ssr,React Router,ssr,0.5093,0.4672,0.5557,0.3996,0.3678,0.4257
+linea-next,Linea,ssg,0.3733,0.3299,0.4351,0.0862,0.0765,0.099
+linkup-next,Nexus,ssg,0.403,0.3616,0.4509,0.2071,0.1862,0.2261
+pokedex-ssg,Pokédex,ssg,0.304,0.2753,0.384,0.2775,0.2643,0.3158

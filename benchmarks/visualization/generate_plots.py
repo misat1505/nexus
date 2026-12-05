@@ -902,6 +902,7 @@ def plot_app_overview(
         TTI,
         "server-response-time",
     ]
+    labels: list[tuple[float, float, float]] = []
     for j, s in enumerate(sites):
         xs = np.arange(len(metrics)) + (j - (n - 1) / 2) * width
         for x, m in zip(xs, metrics):
@@ -916,10 +917,35 @@ def plot_app_overview(
                 capsize=3,
                 error_kw={"elinewidth": 1, "ecolor": "#333333"},
             )
-            ax1.text(x, hi, fmt_time(med), ha="center", va="bottom", fontsize=8.5)
+            labels.append((x, med, hi))
+    # value labels: inside the bar (rotated) when it is tall enough, otherwise above
+    # the whisker. A label above a wide whisker would be read as the whisker's value.
+    top = max(hi for _, _, hi in labels) * 1.1
+    ax1.set_ylim(0, top)
+    for x, med, hi in labels:
+        if med > 0.2 * top:
+            ax1.text(
+                x,
+                0.02 * top,
+                fmt_time(med),
+                rotation=90,
+                ha="center",
+                va="bottom",
+                fontsize=9,
+                fontweight="bold",
+                color="white",
+            )
+        else:
+            ax1.text(
+                x,
+                hi,
+                fmt_time(med),
+                ha="center",
+                va="bottom",
+                fontsize=8.5 if n < 3 else 7.5,
+            )
     ax1.set_xticks(range(len(metrics)), [METRICS[m][1] for m in metrics])
     ax1.yaxis.set_major_formatter(FuncFormatter(fmt_time))
-    ax1.set_ylim(0, ax1.get_ylim()[1] * 1.08)
     ax1.set_ylabel(f"Mediana z 10 pomiarów\n(wąsy: {CI_NOTE})")
     ax1.set_title("Metryki w profilu bazowym (1× CPU, 100 Mb/s)")
     ax1.grid(axis="x", visible=False)
@@ -2081,6 +2107,49 @@ def log_summaries(
                     )
 
 
+# ─── optional exclusion of outlier runs (sensitivity analysis) ────────────────
+
+EXCLUDE_Z = 3.5  # modified z-score threshold (Iglewicz & Hoaglin)
+
+
+def exclude_outlier_runs(
+    ds: Dataset, z_max: float = EXCLUDE_Z, ref: str = LCP
+) -> list[tuple[Site, Profile, int, float, float]]:
+    """Drop whole runs whose reference metric is an outlier within its (site, profile).
+
+    One uniform, pre-specified rule for every pair: modified z-score
+    |x - median| / (1.4826 * MAD) > z_max on `ref` (two-sided). A flagged run is
+    removed for all metrics, so the runs stay aligned for the joint bootstrap.
+    Returns (site, profile, run number, value, z) for every removed run.
+    """
+    removed: list[tuple[Site, Profile, int, float, float]] = []
+    for site in ds.sites:
+        for pid, metrics in site.runs.items():
+            x = metrics[ref]
+            mad = 1.4826 * float(np.median(np.abs(x - np.median(x))))
+            if mad == 0:
+                continue
+            z = (x - np.median(x)) / mad
+            keep = np.abs(z) <= z_max
+            if keep.all():
+                continue
+            removed.extend(
+                (site, ds.profiles[pid], int(i) + 1, float(x[i]), float(z[i]))
+                for i in np.where(~keep)[0]
+            )
+            for m, arr in metrics.items():
+                if len(arr) == len(x):
+                    metrics[m] = arr[keep]
+                else:
+                    log.warning(
+                        "%s / %s / %s: run counts differ, run exclusion skipped",
+                        site.id,
+                        pid,
+                        m,
+                    )
+    return removed
+
+
 # ─── main ─────────────────────────────────────────────────────────────────────
 
 
@@ -2121,6 +2190,18 @@ def main() -> None:
     ap.add_argument("--boot", type=int, default=5000, help="bootstrap resamples")
     ap.add_argument("--seed", type=int, default=42)
     ap.add_argument(
+        "--exclude-outliers",
+        action="store_true",
+        help="sensitivity analysis: drop outlier runs (modified z-score on LCP) in "
+        "every site x profile; results go to plots/<runId>-bez-odstajacych",
+    )
+    ap.add_argument(
+        "--exclude-z",
+        type=float,
+        default=EXCLUDE_Z,
+        help="modified z-score threshold for --exclude-outliers (default 3.5)",
+    )
+    ap.add_argument(
         "--only",
         choices=["all", "apps", "overview"],
         default="all",
@@ -2137,7 +2218,24 @@ def main() -> None:
 
     run_dir = pick_run_dir(args.runs_dir, args.run)
     ds = load_dataset(run_dir)
-    out_dir = args.out or DEFAULT_OUT_DIR / ds.run_id
+    removed: list[tuple[Site, Profile, int, float, float]] = []
+    if args.exclude_outliers:
+        removed = exclude_outlier_runs(ds, args.exclude_z)
+        pairs = {(r[0].id, r[1].id) for r in removed}
+        n_pairs = len(ds.sites) * len(ds.profiles)
+        log.info(
+            "Outlier exclusion (modified z > %.1f on LCP): removed %d runs in %d of %d pairs",
+            args.exclude_z,
+            len(removed),
+            len(pairs),
+            n_pairs,
+        )
+        for st in ds.sites:
+            mine = [r for r in removed if r[0] is st]
+            if mine:
+                log.info("  %-18s %d runs removed", st.id, len(mine))
+    suffix = "-bez-odstajacych" if args.exclude_outliers else ""
+    out_dir = args.out or DEFAULT_OUT_DIR / f"{ds.run_id}{suffix}"
     save = Saver(out_dir, [f.strip() for f in args.formats.split(",") if f.strip()])
 
     rb = Robust(ds, args.boot, args.seed)
@@ -2150,6 +2248,14 @@ def main() -> None:
     cmps = compare_strategies(ds, rb, CORE_METRICS, args.seed)
     log_summaries(ds, rb, res, adds, cmps)
     write_tables(out_dir, ds, rb, res, adds, cmps)
+    if args.exclude_outliers:
+        with open(
+            out_dir / "tables" / "excluded_runs.csv", "w", newline="", encoding="utf-8"
+        ) as f:
+            wr = csv.writer(f)
+            wr.writerow(["site_id", "profile", "run_number", "lcp_ms", "modified_z"])
+            for st, pf, i, v, z in removed:
+                wr.writerow([st.id, pf.id, i, round(v, 1), round(z, 2)])
 
     log.info("Generating charts into %s", out_dir)
     if args.only in ("all", "apps"):
