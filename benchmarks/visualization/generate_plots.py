@@ -1132,10 +1132,12 @@ def plot_app_additivity(
         squeeze=False,
     )
     bw = 0.36
+    hatched: list[bool] = []
     for mi, m in enumerate(metrics):
         for ci, comb_p in enumerate(combos):
             ax = axes[mi][ci]
             tops: list[float] = []
+            notes: list[tuple[int, float, str, bool, bool]] = []
             for k, s in enumerate(sites):
                 r = next(
                     (
@@ -1147,22 +1149,41 @@ def plot_app_additivity(
                 )
                 if r is None:
                     continue
-                dc, dn = max(0.0, r.m_cpu - r.base), max(0.0, r.m_net - r.base)
                 xl, xr = k - 0.2, k + 0.2
-                ax.bar(xl, r.base, bw, color=STACK_COLORS[0], edgecolor="white")
-                ax.bar(
-                    xl, dc, bw, bottom=r.base, color=STACK_COLORS[1], edgecolor="white"
-                )
-                ax.bar(
-                    xl,
-                    dn,
-                    bw,
-                    bottom=r.base + dc,
-                    color=STACK_COLORS[2],
-                    edgecolor="white",
-                )
+                pred = r.pred_add
+                if r.m_cpu >= r.base and r.m_net >= r.base:
+                    dc, dn = r.m_cpu - r.base, r.m_net - r.base
+                    ax.bar(xl, r.base, bw, color=STACK_COLORS[0], edgecolor="white")
+                    ax.bar(
+                        xl,
+                        dc,
+                        bw,
+                        bottom=r.base,
+                        color=STACK_COLORS[1],
+                        edgecolor="white",
+                    )
+                    ax.bar(
+                        xl,
+                        dn,
+                        bw,
+                        bottom=r.base + dc,
+                        color=STACK_COLORS[2],
+                        edgecolor="white",
+                    )
+                else:
+                    # one stress level was (by noise) faster than the baseline, so the
+                    # sum cannot be drawn as a stack of positive parts
+                    hatched.append(True)
+                    ax.bar(
+                        xl,
+                        max(pred, 0.0),
+                        bw,
+                        facecolor=STACK_COLORS[0],
+                        edgecolor=STACK_COLORS[1],
+                        hatch="///",
+                        linewidth=0,
+                    )
                 ax.bar(xr, r.observed, bw, color=strat_color(s), edgecolor="white")
-                pred = r.base + dc + dn
                 top = max(pred, r.observed)
                 tops.append(top)
                 ax.text(
@@ -1188,10 +1209,22 @@ def plot_app_additivity(
                     if math.isfinite(r.interaction)
                     else "I: brak"
                 )
+                notes.append(
+                    (
+                        k,
+                        top,
+                        f"{i_txt}\nΔ = {fmt_eff(r.d)}",
+                        significant,
+                        big,
+                    )
+                )
+            ymax = max(tops) * 1.45 if tops else 1.0
+            ax.set_ylim(0, ymax)
+            for k, top, txt, significant, big in notes:
                 ax.text(
                     k,
-                    top * 1.14,
-                    f"{i_txt}\nΔ = {fmt_eff(r.d)}",
+                    top + 0.075 * ymax,
+                    txt,
                     ha="center",
                     va="bottom",
                     fontsize=9.5,
@@ -1200,7 +1233,6 @@ def plot_app_additivity(
                     color="#222222" if big else "#777777",
                     linespacing=1.3,
                 )
-            ax.set_ylim(0, max(tops) * 1.45 if tops else 1)
             ax.yaxis.set_major_formatter(FuncFormatter(fmt_time))
             ax.set_xticks(range(len(sites)), [strat_label(s) for s in sites])
             ax.set_xlim(-0.6, len(sites) - 0.4)
@@ -1227,6 +1259,15 @@ def plot_app_additivity(
         Patch(facecolor=strat_color(s), label=f"Zmierzone: {strat_label(s)}")
         for s in sites
     ]
+    if hatched:
+        handles.append(
+            Patch(
+                facecolor=STACK_COLORS[0],
+                edgecolor=STACK_COLORS[1],
+                hatch="///",
+                label="Suma, gdy jedna składowa jest ujemna (szum pomiaru)",
+            )
+        )
     fig.legend(handles=handles, loc="outside lower center", ncol=3 + len(sites) // 2)
     save(fig, "03_addytywnosc")
 
