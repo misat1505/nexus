@@ -1679,33 +1679,60 @@ def plot_additivity_models(ds: Dataset, adds: list[Add], save: Saver) -> None:
     save(fig, "08_addytywnosc_zmierzone_vs_przewidziane")
 
 
-def plot_model_errors(adds: list[Add], save: Saver) -> None:
-    fig, ax = plt.subplots(figsize=(11, 5.6), layout="constrained")
-    width = 0.26
-    for j, model in enumerate(["add", "mult", "max"]):
-        vals = []
-        for m in CORE_METRICS:
-            errs = [
-                abs(math.log(r.observed / getattr(r, f"pred_{model}")))
-                for r in adds
-                if r.metric == m
-            ]
-            vals.append((math.exp(float(np.median(errs))) - 1) * 100)
-        xs = np.arange(len(CORE_METRICS)) + (j - 1) * width
-        ax.bar(
-            xs, vals, width * 0.95, color=MODEL_COLORS[model], label=MODEL_NAMES[model]
-        )
-        for x, v in zip(xs, vals):
-            ax.text(x, v, f"{pl(v, 0)} %", ha="center", va="bottom", fontsize=8.5)
-    ax.set_xticks(np.arange(len(CORE_METRICS)), [METRICS[m][1] for m in CORE_METRICS])
-    ax.set_ylabel("Mediana błędu bezwzględnego przewidywania [%]")
-    ax.set_title(
-        "Dokładność modeli łącznego pogorszenia (wszystkie strony i profile złożone)",
-        fontsize=12.5,
+def plot_model_errors(ds: Dataset, adds: list[Add], save: Saver) -> None:
+    """Model accuracy per combined profile.
+
+    Pooling all profiles hides the informative cases: at 4x CPU + 100 kb/s the network
+    delay is orders of magnitude larger than the CPU delay, so almost any model fits.
+    """
+    combos = ds.combined
+    fig, axes = plt.subplots(
+        1,
+        len(combos),
+        figsize=(5.8 * len(combos), 5.6),
+        layout="constrained",
+        sharey=True,
+        squeeze=False,
     )
-    ax.grid(axis="x", visible=False)
-    ax.legend()
+    width = 0.26
+    for ax, comb_p in zip(axes[0], combos):
+        for j, model in enumerate(["add", "mult", "max"]):
+            vals = [model_error(adds, m, model, comb_p) for m in CORE_METRICS]
+            xs = np.arange(len(CORE_METRICS)) + (j - 1) * width
+            ax.bar(
+                xs,
+                vals,
+                width * 0.95,
+                color=MODEL_COLORS[model],
+                label=MODEL_NAMES[model],
+            )
+            for x, v in zip(xs, vals):
+                ax.text(x, v, f"{pl(v, 0)} %", ha="center", va="bottom", fontsize=8)
+        ax.set_xticks(
+            np.arange(len(CORE_METRICS)), [METRICS[m][1] for m in CORE_METRICS]
+        )
+        ax.set_title(f"{comb_p.cpu}× CPU + {fmt_kbps(comb_p.kbps)}")
+        ax.grid(axis="x", visible=False)
+    axes[0][0].set_ylabel("Mediana błędu bezwzględnego przewidywania [%]")
+    handles, labels = axes[0][0].get_legend_handles_labels()
+    fig.legend(handles, labels, loc="outside lower center", ncol=3)
+    fig.suptitle(
+        "Dokładność modeli łącznego pogorszenia w podziale na profil złożony "
+        f"(mediana błędu po {len(ds.sites)} stronach)",
+        fontsize=12.5,
+        fontweight="bold",
+    )
     save(fig, "09_addytywnosc_blad_modeli")
+
+
+def model_error(adds: list[Add], metric: str, model: str, comb_p: Profile) -> float:
+    """Median absolute relative prediction error [%] of one model."""
+    errs = [
+        abs(math.log(r.observed / getattr(r, f"pred_{model}")))
+        for r in adds
+        if r.metric == metric and r.combined is comb_p
+    ]
+    return (math.exp(float(np.median(errs))) - 1) * 100
 
 
 def plot_additivity_deviation(ds: Dataset, adds: list[Add], save: Saver) -> None:
@@ -2196,6 +2223,17 @@ def log_summaries(
             err["max"],
         )
 
+    for m in (LCP, TTI):
+        for comb_p in ds.combined:
+            err = {k: model_error(adds, m, k, comb_p) for k in ("add", "mult", "max")}
+            log.info(
+                "  %-4s %-17s median abs. error: additive %.0f%%, multiplicative %.0f%%, bottleneck %.0f%%",
+                METRICS[m][1],
+                comb_p.id,
+                err["add"],
+                err["mult"],
+                err["max"],
+            )
     if cmps:
         log.info(
             "Strategy comparisons within applications (exact permutation Mann-Whitney, Holm-corrected):"
@@ -2411,7 +2449,7 @@ def main() -> None:
         plot_resilience_scatter(ds, res, ov)
         plot_strategy_summary(ds, res, ov)
         plot_additivity_models(ds, adds, ov)
-        plot_model_errors(adds, ov)
+        plot_model_errors(ds, adds, ov)
         plot_additivity_deviation(ds, adds, ov)
         plot_estimator_choice(
             ds_raw,

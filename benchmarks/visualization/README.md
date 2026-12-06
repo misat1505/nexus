@@ -145,9 +145,24 @@ Dodatkowo raportowane jest odchylenie względne `m_cn / (suma) − 1`; wynik uzn
 przy małej wariancji bywa większa niż znaczenie praktyczne (np. −1 s przy sumie 93 s). Na wykresie
 `03_addytywnosc` pogrubione są tylko różnice istotne **i** większe niż 15 %.
 
-W uruchomieniu `2026-10-30T14-26-56-144Z` (27 przypadków na metrykę) mediana błędu bezwzględnego
-dla LCP wynosi: model addytywny 4 %, wąskiego gardła 5 %, multiplikatywny 48 %. Dla LCP, FCP i SI
-brak przypadków super-addytywnych (co najwyżej 1), dla TTI jest ich 7 z 27.
+W uruchomieniu `2026-10-30T14-26-56-144Z` z wykluczeniem (27 przypadków na metrykę) liczba przypadków
+praktycznie addytywnych (odchylenie ≤ 15 %) wynosi: LCP 25, FCP 26, SI 25, TTI 19. Przypadki
+super-addytywne: LCP 1, FCP 1, SI 0, TTI 6.
+
+Błędy modeli trzeba czytać **osobno dla każdego profilu złożonego** (wykres `09`), bo uśrednienie po
+profilach zawyża dokładność: przy 4× CPU + 100 kb/s opóźnienie od sieci jest o rzędy wielkości większe
+niż od CPU, więc dopasuje się prawie każdy model poza multiplikatywnym. Mediana błędu bezwzględnego:
+
+| LCP | 2× CPU + 10 Mb/s | 3× CPU + 1 Mb/s | 4× CPU + 100 kb/s |
+|---|---|---|---|
+| model addytywny | 6 % | 9 % | 2 % |
+| model wąskiego gardła | 5 % | 14 % | 2 % |
+| model multiplikatywny | 12 % | 40 % | 148 % |
+
+Informatywny jest profil 3× CPU + 1 Mb/s, w którym oba czynniki mają porównywalny wpływ: model
+addytywny jest tam dokładniejszy niż wąskiego gardła (LCP 9 % vs 14 %, TTI 10 % vs 24 %), czyli
+opóźnienia od CPU i sieci raczej się sumują niż nakładają. Przy 10 Mb/s sieć ledwo wpływa na wynik, więc
+wszystkie modele są zbliżone.
 
 ## Analiza wrażliwości: wykluczanie pomiarów odstających
 
