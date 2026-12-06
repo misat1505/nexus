@@ -155,28 +155,33 @@ Domyślnie **żaden pomiar nie jest odrzucany**. Opcjonalnie można uruchomić a
 
 ```bash
 uv run generate_plots.py --exclude-outliers            # wyniki w plots/<runId>-bez-odstajacych/
-uv run generate_plots.py --exclude-outliers --exclude-z 3
+uv run generate_plots.py --exclude-outliers --exclude-z 3 --exclude-min-rel 0.2
 ```
 
-Reguła jest jedna, z góry ustalona i stosowana jednakowo do **każdej** pary strona × profil:
-przebieg jest usuwany, gdy zmodyfikowany z-score jego LCP, `|x − mediana| / (1,4826·MAD)`, przekracza
-3,5 (Iglewicz i Hoaglin). Usunięty przebieg znika dla wszystkich metryk, żeby bootstrap całych
-przebiegów pozostał spójny. Lista usuniętych przebiegów trafia do `tables/excluded_runs.csv`,
-a w logu jest liczba usuniętych przebiegów na stronę.
+Reguła jest jedna, z góry ustalona i stosowana jednakowo do **każdej** pary strona × profil.
+Przebieg jest usuwany, gdy spełnione są **oba** warunki (dla jego LCP):
 
-Dla uruchomienia `2026-10-30T14-26-56-144Z` reguła usuwa 50 z 990 przebiegów (5 %) w 38 z 99 par,
-w każdej z 9 stron (nie tylko w jednej). Zmiany są niewielkie tam, gdzie mediana jest stabilna:
+1. zmodyfikowany z-score `|x − mediana| / (1,4826·MAD)` przekracza 3,5 (Iglewicz i Hoaglin),
+2. LCP odbiega od mediany o więcej niż 15 % mediany (`--exclude-min-rel`).
 
-* wskaźniki odporności zmieniają się najwyżej o ok. 2 pkt proc. (np. Nexus SSG, CPU: 41,7 % → 40,3 %),
-* przedział ufności odporności Nexus SSG na CPU zwęża się z 38–62 % do 36–45 %,
-* porównanie Nexus SSG vs CSR dla LCP w profilu bazowym: iloraz median 0,70 → 0,68, ale
-  p (Holm) spada z 0,063 (nieistotne) do 0,0009 (istotne).
+Drugi warunek jest potrzebny, bo w bardzo stabilnych parach MAD jest minimalny i sam z-score usuwał
+przebiegi leżące zaledwie kilka procent od mediany (np. 9529 ms przy medianie 9118 ms). Usunięty
+przebieg znika dla wszystkich metryk, żeby bootstrap całych przebiegów pozostał spójny. Lista usuniętych
+przebiegów (z odchyleniem względnym) trafia do `tables/excluded_runs.csv`.
+
+Dla uruchomienia `2026-10-30T14-26-56-144Z` reguła usuwa 42 z 990 przebiegów (4,2 %) w 33 z 99 par,
+a liczba pomiarów w parze wynosi od 7 do 10 (66 par: 10, 26: 9, 5: 8, 2: 7). Wskaźniki odporności
+i liczba istotnych porównań strategii nie zmieniają się względem reguły bez progu względnego; zmienia się
+tylko to, że 8 przebiegów leżących blisko mediany zostaje w danych.
+
+Wykresy podają rzeczywistą liczbę pomiarów i pokrycie przedziału mediany (np. „Mediana z 8–10 pomiarów,
+pokrycie 96–99 %”), bo przy wykluczeniu n nie jest stałe. Test dryfu (`drift_significant`) używa
+wartości krytycznych dla danego n.
 
 Wniosek do pracy: oszacowania są odporne na wykluczenie, natomiast **istotność statystyczna
-tej jednej różnicy zależy od dwóch wolnych pomiarów**. Należy raportować wynik główny (wszystkie
-pomiary) i podać analizę wrażliwości obok, zamiast zastępować jednego drugim. Czystym rozwiązaniem
-jest zwiększenie liczby pomiarów dla tej pary, np. 30 (patrz `benchmark-sites.ts`, `--resume`,
-`--iterations`). Uwaga: kolumna `drift_significant` zakłada n = 10.
+różnicy Nexus SSG vs CSR w profilu bazowym zależy od dwóch wolnych pomiarów** (bez wykluczenia p po
+poprawce Holma wynosi 0,063, z wykluczeniem 0,0009). Należy raportować wynik główny i analizę wrażliwości
+obok siebie. Czystym rozwiązaniem jest zwiększenie liczby pomiarów dla tej pary, np. do 30.
 
 ## Ograniczenia
 

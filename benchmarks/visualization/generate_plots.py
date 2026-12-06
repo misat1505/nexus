@@ -341,7 +341,12 @@ def pl(x: float, nd: int = 1) -> str:
 
 def fmt_time(v: float, _pos: int | None = None) -> str:
     if v >= 1000:
-        return f"{pl(v / 1000, 1 if v % 1000 else 0)} s"
+        sec = v / 1000
+        # exact tick values (1,25 s) keep their decimals; measured values get one
+        for nd in (0, 1, 2):
+            if abs(sec - round(sec, nd)) < 1e-9:
+                return f"{pl(sec, nd)} s"
+        return f"{pl(sec, 1)} s"
     return f"{pl(v, 0)} ms"
 
 
@@ -490,9 +495,15 @@ TTI = "interactive"
 OUTLIER_Z = (
     3.0  # robust z-score (|x - median| / (1.4826 * MAD)) above which a run is flagged
 )
-DRIFT_RHO_CRIT = (
-    0.648  # |Spearman rho| critical value for n = 10, two-sided alpha = 0.05
-)
+# two-sided alpha = 0.05 critical values of |Spearman rho| for small n (exact tables)
+_SPEARMAN_CRIT = {5: 1.0, 6: 0.886, 7: 0.786, 8: 0.738, 9: 0.700, 10: 0.648}
+
+
+def drift_crit(n: int) -> float:
+    """Critical |Spearman rho| for a trend in run order with n runs."""
+    return _SPEARMAN_CRIT.get(n, 1.96 / math.sqrt(max(n - 1, 1)))
+
+
 PRACTICAL_TOL = (
     ADDITIVE_TOLERANCE  # |D| / predicted <= tolerance is "practically additive"
 )
@@ -856,7 +867,26 @@ def compare_strategies(
 
 # ─── shared plot helpers ──────────────────────────────────────────────────────
 
-CI_NOTE = "97,9 % przedział ufności mediany (statystyki pozycyjne)"
+
+def sample_notes(ds: Dataset, sites: list[Site]) -> tuple[str, str]:
+    """Chart texts with the real number of runs and the real coverage of the median CI.
+
+    The number of runs per (site, profile) is 10 unless outlier runs were excluded
+    or some runs failed, so these numbers must not be hardcoded.
+    """
+    ns = [len(s.runs[pid][LCP]) for s in sites for pid in s.runs]
+    covs = [100 * median_ci_ranks(n)[2] for n in set(ns)]
+    n_txt = str(min(ns)) if min(ns) == max(ns) else f"{min(ns)}–{max(ns)}"
+    c_lo, c_hi = min(covs), max(covs)
+    c_txt = (
+        pl(c_lo, 1)
+        if round(c_lo, 1) == round(c_hi, 1)
+        else f"{pl(c_lo, 0)}–{pl(c_hi, 0)}"
+    )
+    return (
+        n_txt,
+        f"przedział ufności mediany, pokrycie {c_txt} % (statystyki pozycyjne)",
+    )
 
 
 def yerr(rb: Robust, s: Site, p: Profile, m: str) -> list[list[float]]:
@@ -946,7 +976,8 @@ def plot_app_overview(
             )
     ax1.set_xticks(range(len(metrics)), [METRICS[m][1] for m in metrics])
     ax1.yaxis.set_major_formatter(FuncFormatter(fmt_time))
-    ax1.set_ylabel(f"Mediana z 10 pomiarów\n(wąsy: {CI_NOTE})")
+    n_txt, ci_note = sample_notes(ds, sites)
+    ax1.set_ylabel(f"Mediana z {n_txt} pomiarów\n(wąsy: {ci_note})")
     ax1.set_title("Metryki w profilu bazowym (1× CPU, 100 Mb/s)")
     ax1.grid(axis="x", visible=False)
 
@@ -1052,7 +1083,7 @@ def plot_app_degradation(
             label_line_ends(ax, len(levels) - 1 + 0.15, ends)
     fig.suptitle(
         f"{app}: degradacja metryk ładowania – porównanie strategii renderowania\n"
-        f"(linia: mediana, obszar: {CI_NOTE})",
+        f"(linia: mediana, obszar: {sample_notes(ds, sites)[1]})",
         fontsize=13,
         fontweight="bold",
     )
@@ -1850,7 +1881,7 @@ def write_tables(
                 r4(round(c.mad_sd, 2)),
                 c.outliers,
                 r4(round(c.drift, 3)),
-                abs(c.drift) > DRIFT_RHO_CRIT,
+                abs(c.drift) > drift_crit(c.n),
             ]
             for s in ds.sites
             for p in ds.profiles.values()
@@ -2015,11 +2046,10 @@ def log_summaries(
         gap.max(),
     )
     log.info(
-        "  cells with >= 1 outlier (>%.0f MAD): %.0f%%;  cells with run-order drift (|rho| > %.3f): %.0f%%",
+        "  cells with >= 1 outlier (>%.0f MAD): %.0f%%;  cells with significant run-order drift: %.0f%%",
         OUTLIER_Z,
         100 * np.mean([c.outliers > 0 for c in cells]),
-        DRIFT_RHO_CRIT,
-        100 * np.mean([abs(c.drift) > DRIFT_RHO_CRIT for c in cells]),
+        100 * np.mean([abs(c.drift) > drift_crit(c.n) for c in cells]),
     )
 
     log.info(
@@ -2110,31 +2140,51 @@ def log_summaries(
 # ─── optional exclusion of outlier runs (sensitivity analysis) ────────────────
 
 EXCLUDE_Z = 3.5  # modified z-score threshold (Iglewicz & Hoaglin)
+# A run must also deviate from the median by more than this share of the median.
+# Without the floor, very stable pairs (tiny MAD) lose runs that are only a few
+# percent away from the median.
+EXCLUDE_MIN_REL = 0.15
+Removed = tuple[
+    Site, Profile, int, float, float, float
+]  # + run no., value, z, rel. dev.
 
 
 def exclude_outlier_runs(
-    ds: Dataset, z_max: float = EXCLUDE_Z, ref: str = LCP
-) -> list[tuple[Site, Profile, int, float, float]]:
+    ds: Dataset,
+    z_max: float = EXCLUDE_Z,
+    min_rel: float = EXCLUDE_MIN_REL,
+    ref: str = LCP,
+) -> list[Removed]:
     """Drop whole runs whose reference metric is an outlier within its (site, profile).
 
-    One uniform, pre-specified rule for every pair: modified z-score
-    |x - median| / (1.4826 * MAD) > z_max on `ref` (two-sided). A flagged run is
-    removed for all metrics, so the runs stay aligned for the joint bootstrap.
-    Returns (site, profile, run number, value, z) for every removed run.
+    One uniform, pre-specified rule for every pair: a run is removed when its
+    modified z-score |x - median| / (1.4826 * MAD) on `ref` exceeds z_max AND it
+    deviates from the median by more than min_rel * median (two-sided). A flagged
+    run is removed for all metrics, so the runs stay aligned for the joint bootstrap.
+    Returns (site, profile, run number, value, z, relative deviation) per removed run.
     """
-    removed: list[tuple[Site, Profile, int, float, float]] = []
+    removed: list[Removed] = []
     for site in ds.sites:
         for pid, metrics in site.runs.items():
             x = metrics[ref]
             mad = 1.4826 * float(np.median(np.abs(x - np.median(x))))
             if mad == 0:
                 continue
-            z = (x - np.median(x)) / mad
-            keep = np.abs(z) <= z_max
+            med = float(np.median(x))
+            z = (x - med) / mad
+            rel = np.abs(x - med) / med
+            keep = ~((np.abs(z) > z_max) & (rel > min_rel))
             if keep.all():
                 continue
             removed.extend(
-                (site, ds.profiles[pid], int(i) + 1, float(x[i]), float(z[i]))
+                (
+                    site,
+                    ds.profiles[pid],
+                    int(i) + 1,
+                    float(x[i]),
+                    float(z[i]),
+                    float(rel[i]),
+                )
                 for i in np.where(~keep)[0]
             )
             for m, arr in metrics.items():
@@ -2202,6 +2252,12 @@ def main() -> None:
         help="modified z-score threshold for --exclude-outliers (default 3.5)",
     )
     ap.add_argument(
+        "--exclude-min-rel",
+        type=float,
+        default=EXCLUDE_MIN_REL,
+        help="minimum relative deviation from the median for --exclude-outliers (default 0.15)",
+    )
+    ap.add_argument(
         "--only",
         choices=["all", "apps", "overview"],
         default="all",
@@ -2218,14 +2274,16 @@ def main() -> None:
 
     run_dir = pick_run_dir(args.runs_dir, args.run)
     ds = load_dataset(run_dir)
-    removed: list[tuple[Site, Profile, int, float, float]] = []
+    removed: list[Removed] = []
     if args.exclude_outliers:
-        removed = exclude_outlier_runs(ds, args.exclude_z)
+        removed = exclude_outlier_runs(ds, args.exclude_z, args.exclude_min_rel)
         pairs = {(r[0].id, r[1].id) for r in removed}
         n_pairs = len(ds.sites) * len(ds.profiles)
         log.info(
-            "Outlier exclusion (modified z > %.1f on LCP): removed %d runs in %d of %d pairs",
+            "Outlier exclusion (modified z > %.1f and deviation > %.0f%% of the median, on LCP): "
+            "removed %d runs in %d of %d pairs",
             args.exclude_z,
+            100 * args.exclude_min_rel,
             len(removed),
             len(pairs),
             n_pairs,
@@ -2253,9 +2311,18 @@ def main() -> None:
             out_dir / "tables" / "excluded_runs.csv", "w", newline="", encoding="utf-8"
         ) as f:
             wr = csv.writer(f)
-            wr.writerow(["site_id", "profile", "run_number", "lcp_ms", "modified_z"])
-            for st, pf, i, v, z in removed:
-                wr.writerow([st.id, pf.id, i, round(v, 1), round(z, 2)])
+            wr.writerow(
+                [
+                    "site_id",
+                    "profile",
+                    "run_number",
+                    "lcp_ms",
+                    "modified_z",
+                    "rel_deviation",
+                ]
+            )
+            for st, pf, i, v, z, rd in removed:
+                wr.writerow([st.id, pf.id, i, round(v, 1), round(z, 2), round(rd, 3)])
 
     log.info("Generating charts into %s", out_dir)
     if args.only in ("all", "apps"):
