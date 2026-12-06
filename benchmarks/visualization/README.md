@@ -174,6 +174,10 @@ a liczba pomiarów w parze wynosi od 7 do 10 (66 par: 10, 26: 9, 5: 8, 2: 7). Ws
 i liczba istotnych porównań strategii nie zmieniają się względem reguły bez progu względnego; zmienia się
 tylko to, że 8 przebiegów leżących blisko mediany zostaje w danych.
 
+Diagnostyka doboru estymatora (wykres `11_dobor_estymatora` i sekcja „Estimator check” w logu) jest
+zawsze liczona na danych **sprzed** wykluczenia, żeby uzasadnienie użycia mediany nie opierało się na
+danych już oczyszczonych z odstających.
+
 Wykresy podają rzeczywistą liczbę pomiarów i pokrycie przedziału mediany (np. „Mediana z 8–10 pomiarów,
 pokrycie 96–99 %”), bo przy wykluczeniu n nie jest stałe. Test dryfu (`drift_significant`) używa
 wartości krytycznych dla danego n.
@@ -182,6 +186,15 @@ Wniosek do pracy: oszacowania są odporne na wykluczenie, natomiast **istotnoś�
 różnicy Nexus SSG vs CSR w profilu bazowym zależy od dwóch wolnych pomiarów** (bez wykluczenia p po
 poprawce Holma wynosi 0,063, z wykluczeniem 0,0009). Należy raportować wynik główny i analizę wrażliwości
 obok siebie. Czystym rozwiązaniem jest zwiększenie liczby pomiarów dla tej pary, np. do 30.
+
+## Jak czytać wykres addytywności (`03_addytywnosc`)
+
+Nad każdą parą słupków są dwie liczby: `I` i `Δ`. Styl tekstu mówi o wiarygodności:
+
+* **pogrubione** – `Δ` istotnie różna od zera (95 % przedział ufności bez 0) i większa niż 15 % sumy,
+* *kursywa* – odchylenie większe niż 15 % sumy, ale statystycznie niepewne (szeroki przedział, np. TTI
+  przy 100 kb/s), więc nie należy go opisywać ani jako potwierdzone, ani jako brak efektu,
+* szare – odchylenie w granicach ±15 % sumy (praktycznie addytywne).
 
 ## Ograniczenia
 

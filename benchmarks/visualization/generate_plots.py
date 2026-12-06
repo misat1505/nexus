@@ -47,6 +47,7 @@ Additivity models  : additive       b + (m_c - b) + (m_n - b)
 from __future__ import annotations
 
 import argparse
+import copy
 import csv
 import itertools
 import json
@@ -347,6 +348,14 @@ def fmt_time(v: float, _pos: int | None = None) -> str:
             if abs(sec - round(sec, nd)) < 1e-9:
                 return f"{pl(sec, nd)} s"
         return f"{pl(sec, 1)} s"
+    return f"{pl(v, 0)} ms"
+
+
+def fmt_time_label(v: float) -> str:
+    """Bar value label: two decimals below 10 s so that close bars stay distinguishable."""
+    if v >= 1000:
+        sec = v / 1000
+        return f"{pl(sec, 2 if sec < 10 else 1)} s"
     return f"{pl(v, 0)} ms"
 
 
@@ -751,12 +760,16 @@ def additivity(ds: Dataset, rb: Robust, metrics: list[str]) -> list[Add]:
                         d_lo=float(np.percentile(d_b, lo_q)),
                         d_hi=float(np.percentile(d_b, hi_q)),
                         rel=mcn / pred - 1 if pred > 0 else float("nan"),
-                        rel_lo=float(np.nanpercentile(rel_b, lo_q))
-                        if has_rel
-                        else float("nan"),
-                        rel_hi=float(np.nanpercentile(rel_b, hi_q))
-                        if has_rel
-                        else float("nan"),
+                        rel_lo=(
+                            float(np.nanpercentile(rel_b, lo_q))
+                            if has_rel
+                            else float("nan")
+                        ),
+                        rel_hi=(
+                            float(np.nanpercentile(rel_b, hi_q))
+                            if has_rel
+                            else float("nan")
+                        ),
                     )
                 )
     return out
@@ -957,7 +970,7 @@ def plot_app_overview(
             ax1.text(
                 x,
                 0.02 * top,
-                fmt_time(med),
+                fmt_time_label(med),
                 rotation=90,
                 ha="center",
                 va="bottom",
@@ -969,7 +982,7 @@ def plot_app_overview(
             ax1.text(
                 x,
                 hi,
-                fmt_time(med),
+                fmt_time_label(med),
                 ha="center",
                 va="bottom",
                 fontsize=8.5 if n < 3 else 7.5,
@@ -1153,17 +1166,23 @@ def plot_app_additivity(
                 top = max(pred, r.observed)
                 tops.append(top)
                 ax.text(
-                    xl, pred, fmt_time(pred), ha="center", va="bottom", fontsize=8.5
-                )
-                ax.text(
-                    xr,
-                    r.observed,
-                    fmt_time(r.observed),
+                    xl,
+                    pred,
+                    fmt_time_label(pred),
                     ha="center",
                     va="bottom",
                     fontsize=8.5,
                 )
-                significant = r.category != "additive" and not r.practically_additive
+                ax.text(
+                    xr,
+                    r.observed,
+                    fmt_time_label(r.observed),
+                    ha="center",
+                    va="bottom",
+                    fontsize=8.5,
+                )
+                big = math.isfinite(r.rel) and not r.practically_additive
+                significant = big and r.category != "additive"
                 i_txt = (
                     f"I = {pl(r.interaction, 2)}"
                     if math.isfinite(r.interaction)
@@ -1177,7 +1196,8 @@ def plot_app_additivity(
                     va="bottom",
                     fontsize=9.5,
                     fontweight="bold" if significant else "normal",
-                    color="#222222" if significant else "#777777",
+                    fontstyle="italic" if big and not significant else "normal",
+                    color="#222222" if big else "#777777",
                     linespacing=1.3,
                 )
             ax.set_ylim(0, max(tops) * 1.45 if tops else 1)
@@ -1193,7 +1213,9 @@ def plot_app_additivity(
         f"{app}: czy pogorszenia CPU i sieci się sumują?\n"
         "lewy słupek: suma pogorszeń z osobnych pomiarów, prawy: pomiar łączny;  "
         "Δ = zmierzone − suma;  I = Δ zmierzona / (Δ CPU + Δ sieć)\n"
-        f"pogrubione: Δ istotnie różna od zera (95 % przedział ufności nie zawiera 0) i większa niż {pl(PRACTICAL_TOL * 100, 0)} % sumy",
+        f"pogrubione: Δ istotna (95 % CI bez 0) i większa niż {pl(PRACTICAL_TOL * 100, 0)} % sumy;  "
+        f"kursywa: większa niż {pl(PRACTICAL_TOL * 100, 0)} %, ale statystycznie niepewna;  "
+        f"szare: w granicach ±{pl(PRACTICAL_TOL * 100, 0)} %",
         fontsize=11.5,
         fontweight="bold",
     )
@@ -1251,9 +1273,11 @@ def plot_app_comparison(ds: Dataset, cmps: list[Cmp], app: str, save: Saver) -> 
                     fontsize=9,
                     linespacing=1.1,
                     fontweight="bold" if sig else "normal",
-                    color=("white" if abs(mat[i, j]) > 1.4 else "#111111")
-                    if sig
-                    else "#777777",
+                    color=(
+                        ("white" if abs(mat[i, j]) > 1.4 else "#111111")
+                        if sig
+                        else "#777777"
+                    ),
                 )
         ax.set_yticks(
             range(len(pairs)),
@@ -1684,7 +1708,11 @@ def plot_additivity_deviation(ds: Dataset, adds: list[Add], save: Saver) -> None
             )
     ax.set_ylim(ylo, yhi)
     ax.yaxis.set_major_formatter(
-        FuncFormatter(lambda v, _: f"{'+' if v > 0 else ''}{pl(v * 100, 0)} %")
+        FuncFormatter(
+            lambda v, _: (
+                f"{'+' if v > 0 else '−' if v < 0 else ''}{pl(abs(v) * 100, 0)} %"
+            )
+        )
     )
     ax.set_xlim(-0.6, len(ds.sites) - 0.4)
     ax.set_xticks(
@@ -1745,7 +1773,7 @@ def plot_additivity_deviation(ds: Dataset, adds: list[Add], save: Saver) -> None
             ls="",
             markersize=8,
             mew=1.6,
-            label="różnica nieistotna – zgodne z addytywnością",
+            label="różnica nieistotna statystycznie",
         ),
         Patch(
             facecolor="#bbbbbb",
@@ -1762,7 +1790,7 @@ def plot_additivity_deviation(ds: Dataset, adds: list[Add], save: Saver) -> None
     save(fig, "10_addytywnosc_odchylenie")
 
 
-def plot_estimator_choice(ds: Dataset, rb: Robust, save: Saver) -> None:
+def plot_estimator_choice(ds: Dataset, rb: Robust, save: Saver, note: str = "") -> None:
     cells = [
         (s, p, rb.cell(s, p, m))
         for s in ds.sites
@@ -1819,7 +1847,7 @@ def plot_estimator_choice(ds: Dataset, rb: Robust, save: Saver) -> None:
         "Pomiary odstające wg strategii",
     )
     fig.suptitle(
-        f"Dobór estymatora: rozkłady czasów są prawoskośne, odstające pomiary występują często "
+        f"Dobór estymatora{note}: rozkłady czasów są prawoskośne, odstające pomiary występują często "
         f"(kryterium: > {pl(OUTLIER_Z, 0)}·MAD)",
         fontsize=12.5,
         fontweight="bold",
@@ -2024,12 +2052,19 @@ def write_tables(
 
 
 def log_summaries(
-    ds: Dataset, rb: Robust, res: dict, adds: list[Add], cmps: list[Cmp]
+    ds: Dataset,
+    rb: Robust,
+    res: dict,
+    adds: list[Add],
+    cmps: list[Cmp],
+    raw: tuple[Dataset, Robust] | None = None,
 ) -> None:
+    # estimator diagnostics always use the data BEFORE any run exclusion
+    ds0, rb0 = raw or (ds, rb)
     cells = [
-        rb.cell(s, p, m)
-        for s in ds.sites
-        for p in ds.profiles.values()
+        rb0.cell(s, p, m)
+        for s in ds0.sites
+        for p in ds0.profiles.values()
         for m in CORE_METRICS
     ]
     gap = np.array([abs(c.mean - c.median) / c.median * 100 for c in cells])
@@ -2274,6 +2309,7 @@ def main() -> None:
 
     run_dir = pick_run_dir(args.runs_dir, args.run)
     ds = load_dataset(run_dir)
+    ds_raw = copy.deepcopy(ds) if args.exclude_outliers else ds  # before exclusion
     removed: list[Removed] = []
     if args.exclude_outliers:
         removed = exclude_outlier_runs(ds, args.exclude_z, args.exclude_min_rel)
@@ -2304,7 +2340,8 @@ def main() -> None:
     res = compute_resilience(ds, rb)
     adds = additivity(ds, rb, CORE_METRICS)
     cmps = compare_strategies(ds, rb, CORE_METRICS, args.seed)
-    log_summaries(ds, rb, res, adds, cmps)
+    rb_raw = Robust(ds_raw, args.boot, args.seed) if args.exclude_outliers else rb
+    log_summaries(ds, rb, res, adds, cmps, raw=(ds_raw, rb_raw))
     write_tables(out_dir, ds, rb, res, adds, cmps)
     if args.exclude_outliers:
         with open(
@@ -2335,7 +2372,12 @@ def main() -> None:
         plot_additivity_models(ds, adds, ov)
         plot_model_errors(adds, ov)
         plot_additivity_deviation(ds, adds, ov)
-        plot_estimator_choice(ds, rb, ov)
+        plot_estimator_choice(
+            ds_raw,
+            rb_raw,
+            ov,
+            note=" (dane przed wykluczeniem)" if args.exclude_outliers else "",
+        )
     log.info("Done: %d charts written to %s", save.count, out_dir)
 
 
